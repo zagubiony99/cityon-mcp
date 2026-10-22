@@ -1,0 +1,26 @@
+{
+  "name": "cityon-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Serwer MCP cityon.pl: katalog firm i nieruchomości dla asystentów AI (tylko odczyt).",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:mock": "node scripts/mock-api.mjs",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "inspector": "npx @modelcontextprotocol/inspector@2.9.0"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "4.1.1",
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261006.1",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4",
+    "wrangler": "4.148.0"
+  }
+}

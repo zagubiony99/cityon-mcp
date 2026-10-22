@@ -1,0 +1,2 @@
+# Skopiuj do .dev.vars (plik jest w .gitignore). Lokalnie backend z danymi testowymi:
+API_BASE=http://localhost:8788

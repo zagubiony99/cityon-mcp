@@ -1,0 +1,124 @@
+import { describe, expect, it, vi, afterEach } from "vitest";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { zarejestrujNarzedzia, INSTRUKCJE } from "../src/tools.js";
+import { zbudujUrl } from "../src/api.js";
+import { LimitPamieciowy } from "../src/limit.js";
+import { handler, adresKlienta } from "../src/server.js";
+
+const env = { API_BASE: "https://api.test" };
+
+async function klient() {
+  const server = new McpServer({ name: "cityon", version: "test" }, { instructions: INSTRUKCJE });
+  zarejestrujNarzedzia(server, env);
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  await server.connect(a);
+  const c = new Client({ name: "test", version: "1" });
+  await c.connect(b);
+  return c;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("narzędzia", () => {
+  it("rejestruje 9 narzędzi, wszystkie tylko do odczytu, z opisem EN i PL", async () => {
+    const { tools } = await (await klient()).listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual([
+      "get_apartment_prices", "get_business", "get_investment", "get_property", "list_categories",
+      "list_investments", "nearby", "search_businesses", "search_properties",
+    ]);
+    for (const t of tools) {
+      expect(t.annotations?.readOnlyHint).toBe(true);
+      expect(t.description!.length).toBeGreaterThan(120);
+      // Zasada właściciela: bez półpauz i em dash w tekstach dla użytkowników.
+      expect(t.description).not.toMatch(/[–—]/);
+    }
+    expect(INSTRUKCJE).not.toMatch(/[–—]/);
+  });
+
+  it("search_businesses woła backend z właściwymi parametrami i oddaje wynik z linkiem", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ results: [{ name: "Roma", url: "https://cityon.pl/miejsce/roma" }] })));
+    vi.stubGlobal("fetch", fetchMock);
+    const r: any = await (await klient()).callTool({ name: "search_businesses", arguments: { query: "pizzeria", city: "Kraków", limit: 5 } });
+    const url = new URL((fetchMock.mock.calls[0] as any)[0]);
+    expect(url.pathname).toBe("/api/public/mcp/szukaj");
+    expect(url.searchParams.get("q")).toBe("pizzeria");
+    expect(url.searchParams.get("miasto")).toBe("Kraków");
+    expect(url.searchParams.get("limit")).toBe("5");
+    expect(r.isError).toBeFalsy();
+    expect(r.structuredContent.results[0].url).toContain("cityon.pl");
+  });
+
+  it("limit powyżej 20 odrzuca walidacja, zanim zapytanie pójdzie do backendu", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const r: any = await (await klient()).callTool({ name: "search_businesses", arguments: { query: "pizzeria", limit: 500 } });
+    expect(r.isError).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("błąd backendu wraca jako isError z komunikatem, nie jako wyjątek", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "Nie ma takiej firmy w cityon.pl." }), { status: 404 })));
+    const r: any = await (await klient()).callTool({ name: "get_business", arguments: { id_or_slug: "nie-ma" } });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toContain("Nie ma takiej firmy");
+  });
+
+  it("search_properties mapuje filtry na parametry backendu", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ results: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+    await (await klient()).callTool({ name: "search_properties", arguments: { city: "Kraków", market: "primary", max_price: 700000, min_area_m2: 45 } });
+    const url = new URL((fetchMock.mock.calls[0] as any)[0]);
+    expect(url.pathname).toBe("/api/public/mcp/nieruchomosci/szukaj");
+    expect(url.searchParams.get("rynek")).toBe("primary");
+    expect(url.searchParams.get("cenaMax")).toBe("700000");
+    expect(url.searchParams.get("metrazMin")).toBe("45");
+    expect(url.searchParams.has("metrazMax")).toBe(false);
+  });
+});
+
+describe("pomocnicze", () => {
+  it("adres backendu bez pustych parametrów", () => {
+    expect(zbudujUrl("https://cityon.pl", "kategorie", { miasto: undefined, limit: 10 }))
+      .toBe("https://cityon.pl/api/public/mcp/kategorie?limit=10");
+  });
+
+  it("limit w pamięci: 2 na okno, potem odmowa, po oknie znowu", () => {
+    let t = 0;
+    const l = new LimitPamieciowy(2, 1000, () => t);
+    expect([l.sprobuj("ip"), l.sprobuj("ip"), l.sprobuj("ip")]).toEqual([true, true, false]);
+    expect(l.sprobuj("inny")).toBe(true);
+    t = 1000;
+    expect(l.sprobuj("ip")).toBe(true);
+  });
+
+  it("Worker: /health, 404 poza /mcp, CORS na OPTIONS", async () => {
+    const ctx = { waitUntil() {}, passThroughOnException() {} } as any;
+    expect((await handler.fetch(new Request("https://mcp.test/health"), env, ctx)).status).toBe(200);
+    expect((await handler.fetch(new Request("https://mcp.test/cos"), env, ctx)).status).toBe(404);
+    const o = await handler.fetch(new Request("https://mcp.test/mcp", { method: "OPTIONS" }), env, ctx);
+    expect(o.headers.get("Access-Control-Allow-Origin")).toBe("*");
+  });
+
+  it("Worker: tools/list przez Streamable HTTP pod /mcp", async () => {
+    const ctx = { waitUntil() {}, passThroughOnException() {} } as any;
+    const odp = await handler.fetch(new Request("https://mcp.test/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+    }), env, ctx);
+    expect(odp.status).toBe(200);
+    const d: any = await odp.json();
+    expect(d.result.tools).toHaveLength(9);
+  });
+
+  it("adres klienta z X-Real-IP tylko przy zgodnym sekrecie proxy", () => {
+    const e = { API_BASE: "x", PROXY_SECRET: "sekret-co-najmniej-16" };
+    const zProxy = new Request("https://m/mcp", { headers: { "CF-Connecting-IP": "10.0.0.1", "X-Cityon-Proxy": "sekret-co-najmniej-16", "X-Real-IP": "1.2.3.4" } });
+    const podrobka = new Request("https://m/mcp", { headers: { "CF-Connecting-IP": "10.0.0.1", "X-Cityon-Proxy": "zly", "X-Real-IP": "1.2.3.4" } });
+    expect(adresKlienta(zProxy, e)).toBe("1.2.3.4");
+    expect(adresKlienta(podrobka, e)).toBe("10.0.0.1");
+    expect(adresKlienta(zProxy, { API_BASE: "x" })).toBe("10.0.0.1");
+  });
+});

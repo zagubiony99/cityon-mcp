@@ -1,0 +1,17 @@
+{
+  // Serwer MCP cityon.pl na Cloudflare Workers (darmowy plan).
+  "name": "cityon-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    // Backend z publicznym API /api/public/mcp/*. Lokalnie nadpisz w .dev.vars.
+    "API_BASE": "https://cityon.pl"
+  },
+  // Limit zapytań na IP (Cloudflare Rate Limiting, dostępny na darmowym planie): 60 na minutę.
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }
+  ]
+}

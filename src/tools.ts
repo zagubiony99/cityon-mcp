@@ -1,0 +1,217 @@
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+import { ApiError, pobierz, type Env, type Parametry } from "./api.js";
+
+/**
+ * Narzędzia MCP cityon.pl. Opisy są po angielsku i po polsku, bo od nich zależy, czy asystent
+ * w ogóle sięgnie po narzędzie. Każdy wynik niesie kanoniczny adres strony na cityon.pl.
+ *
+ * Zasady pisania tekstów: bez półpauz i myślników typu em dash (decyzja właściciela serwisu).
+ */
+
+export const INSTRUKCJE = [
+  "cityon.pl is a Polish local directory: about 954,000 businesses and places in about 54,000 localities,",
+  "opening hours, addresses and categories, plus real estate (new-build apartments from statutory developer price lists,",
+  "listings from the secondary market, and transaction prices from notarial deeds).",
+  "Use these tools for questions about businesses, services, opening hours and housing in Poland.",
+  "Always show the user the cityon.pl link (field \"url\") for every result you mention.",
+  "Prices from developer price lists are asking prices valid on the date in \"priceValidFrom\".",
+  "",
+  "cityon.pl to polska wyszukiwarka lokalna: ok. 954 tys. firm i miejsc w ok. 54 tys. miejscowości,",
+  "godziny otwarcia, adresy i kategorie oraz nieruchomości (nowe mieszkania z ustawowych wykazów cen deweloperów,",
+  "ogłoszenia z rynku wtórnego i ceny transakcyjne z aktów notarialnych).",
+  "Przy każdym wspomnianym wyniku podawaj użytkownikowi link do cityon.pl z pola \"url\".",
+].join("\n");
+
+const TYLKO_ODCZYT = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
+
+const miasto = z.string().min(2).max(80)
+  .describe("City or town in Poland, e.g. \"Kraków\" or \"krakow\". Miasto lub miejscowość, np. \"Kraków\".");
+const limit = (domyslnie: number) => z.number().int().min(1).max(20).default(domyslnie)
+  .describe("Max results, 1 to 20. Liczba wyników, od 1 do 20.");
+
+type Wynik = { content: { type: "text"; text: string }[]; structuredContent?: Record<string, unknown>; isError?: boolean };
+
+function wynik(dane: Record<string, unknown>): Wynik {
+  return { content: [{ type: "text", text: JSON.stringify(dane) }], structuredContent: dane };
+}
+
+function blad(e: unknown): Wynik {
+  const tekst = e instanceof ApiError ? e.message : "Unexpected error. Nieoczekiwany błąd.";
+  return { content: [{ type: "text", text: tekst }], isError: true };
+}
+
+async function wywolaj(env: Env, ctx: ExecutionContext | undefined, sciezka: string, p: Parametry): Promise<Wynik> {
+  try {
+    return wynik(await pobierz(env, sciezka, p, ctx));
+  } catch (e) {
+    return blad(e);
+  }
+}
+
+export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: ExecutionContext): void {
+  // ── firmy ────────────────────────────────────────────────────────────────────────────────
+
+  server.registerTool("search_businesses", {
+    title: "Search businesses in Poland / Szukaj firm",
+    description: [
+      "Find businesses and places in Poland by name or type, optionally in a city and category.",
+      "Returns up to 20 results with address, today's opening hours, coordinates and a cityon.pl link.",
+      "Use for questions like \"pizzeria in Kraków\", \"Biedronka Gdańsk\", \"locksmith Poznań\".",
+      "Szukaj firm i miejsc w Polsce po nazwie lub rodzaju, opcjonalnie w mieście i kategorii.",
+      "Zwraca do 20 wyników z adresem, dzisiejszymi godzinami, współrzędnymi i linkiem do cityon.pl.",
+    ].join(" "),
+    inputSchema: {
+      query: z.string().min(2).max(100)
+        .describe("Business name or type, e.g. \"pizzeria\", \"Żabka\". Nazwa lub rodzaj firmy."),
+      city: miasto.optional(),
+      category: z.string().max(100).optional()
+        .describe("Category slug from list_categories, e.g. \"pizzerie\". Slug kategorii z list_categories."),
+      limit: limit(10),
+    },
+    annotations: TYLKO_ODCZYT,
+  }, async ({ query, city, category, limit }) =>
+    wywolaj(env, ctx, "szukaj", { q: query, miasto: city, kategoria: category, limit }));
+
+  server.registerTool("get_business", {
+    title: "Business details / Szczegóły firmy",
+    description: [
+      "Full details of one business: categories, address, coordinates, opening hours for each weekday,",
+      "website and social links, rating from cityon.pl reviews, phone number when the owner allows it, cityon.pl link.",
+      "Pass the id or slug from search_businesses, or a cityon.pl/miejsce/... link.",
+      "Pełne dane jednej firmy: kategorie, adres, współrzędne, godziny na każdy dzień, strona www, ocena,",
+      "telefon (gdy właściciel go udostępnia) i link. Podaj id albo slug z search_businesses lub link cityon.pl/miejsce/...",
+    ].join(" "),
+    inputSchema: {
+      id_or_slug: z.string().min(3).max(200)
+        .describe("Business id (UUID), slug or cityon.pl link. Id, slug albo link do wizytówki."),
+    },
+    annotations: TYLKO_ODCZYT,
+  }, async ({ id_or_slug }) => {
+    try {
+      return wynik(await pobierz(env, "firma/" + encodeURIComponent(id_or_slug.trim()), {}, ctx));
+    } catch (e) {
+      return blad(e);
+    }
+  });
+
+  server.registerTool("list_categories", {
+    title: "Business categories / Kategorie firm",
+    description: [
+      "List business categories with the number of businesses: in a given city, or the largest ones in Poland.",
+      "Each category has a slug for search_businesses and nearby, and a cityon.pl link to the category page.",
+      "Lista kategorii firm z liczbą firm: w danym mieście albo największe w Polsce.",
+      "Każda kategoria ma slug do search_businesses i nearby oraz link do strony kategorii na cityon.pl.",
+    ].join(" "),
+    inputSchema: {
+      city: miasto.optional(),
+      limit: z.number().int().min(1).max(100).default(50)
+        .describe("Max categories, 1 to 100. Liczba kategorii, od 1 do 100."),
+    },
+    annotations: TYLKO_ODCZYT,
+  }, async ({ city, limit }) => wywolaj(env, ctx, "kategorie", { miasto: city, limit }));
+
+  server.registerTool("nearby", {
+    title: "Businesses nearby / Firmy w pobliżu",
+    description: [
+      "Find the closest businesses around a point in Poland, optionally of one category, within a radius up to 10 km.",
+      "Results are sorted by distance and include distance in meters and a cityon.pl link.",
+      "Najbliższe firmy wokół punktu w Polsce, opcjonalnie z jednej kategorii, w promieniu do 10 km.",
+      "Wyniki od najbliższego, z odległością w metrach i linkiem do cityon.pl.",
+    ].join(" "),
+    inputSchema: {
+      lat: z.number().min(48.9).max(55.1).describe("Latitude. Szerokość geograficzna."),
+      lng: z.number().min(14).max(24.2).describe("Longitude. Długość geograficzna."),
+      category: z.string().max(100).optional()
+        .describe("Category slug from list_categories. Slug kategorii z list_categories."),
+      radius_km: z.number().min(0.1).max(10).default(2).describe("Radius in km, up to 10. Promień w km, do 10."),
+      limit: limit(10),
+    },
+    annotations: TYLKO_ODCZYT,
+  }, async ({ lat, lng, category, radius_km, limit }) =>
+    wywolaj(env, ctx, "w-poblizu", { lat, lon: lng, kategoria: category, promienKm: radius_km, limit }));
+
+  // ── nieruchomości ────────────────────────────────────────────────────────────────────────
+
+  server.registerTool("search_properties", {
+    title: "Apartments and houses for sale / Mieszkania i domy na sprzedaż",
+    description: [
+      "Apartments or houses for sale in a Polish city, cheapest first, from both markets:",
+      "the primary market (new builds from statutory developer price lists) and the secondary market (listings).",
+      "Filter by market, maximum price, area and price per m2. Each result has market, source, price, price per m2,",
+      "area, address, developer and investment for new builds, the price list date, and a cityon.pl link.",
+      "Developer price lists do not include the number of rooms or the floor.",
+      "Mieszkania lub domy na sprzedaż w mieście, od najtańszych, z rynku pierwotnego (wykazy cen deweloperów)",
+      "i wtórnego (ogłoszenia). Filtry: rynek, cena maksymalna, metraż, cena za m2. Wykazy nie podają liczby pokoi.",
+    ].join(" "),
+    inputSchema: {
+      city: miasto,
+      market: z.enum(["all", "primary", "secondary"]).default("all")
+        .describe("primary = new builds from developers, secondary = resale. pierwotny lub wtórny."),
+      property_type: z.enum(["apartment", "house"]).default("apartment").describe("Mieszkanie albo dom."),
+      max_price: z.number().int().positive().optional().describe("Max total price in PLN. Cena maks. w zł."),
+      min_area_m2: z.number().positive().optional().describe("Min area in m2. Metraż min."),
+      max_area_m2: z.number().positive().optional().describe("Max area in m2. Metraż maks."),
+      max_price_per_m2: z.number().int().positive().optional().describe("Max price per m2 in PLN. Cena maks. za m2."),
+      limit: limit(10),
+    },
+    annotations: TYLKO_ODCZYT,
+  }, async (a) => wywolaj(env, ctx, "nieruchomosci/szukaj", {
+    miasto: a.city, rynek: a.market, typ: a.property_type, cenaMax: a.max_price, metrazMin: a.min_area_m2,
+    metrazMax: a.max_area_m2, cenaM2Max: a.max_price_per_m2, limit: a.limit,
+  }));
+
+  server.registerTool("get_property", {
+    title: "Property details / Szczegóły lokalu lub ogłoszenia",
+    description: [
+      "Details of one apartment, house or listing: price, price per m2, area, price history for new builds,",
+      "investment and developer, price list date, cityon.pl link. Pass the id from search_properties",
+      "or a cityon.pl/mieszkanie/... or cityon.pl/ogloszenie/... link.",
+      "Szczegóły jednego lokalu lub ogłoszenia, z historią ceny dla nowych mieszkań. Podaj id albo link.",
+    ].join(" "),
+    inputSchema: {
+      id_or_url: z.string().min(6).max(300).describe("Id (UUID) or cityon.pl link. Id albo link."),
+    },
+    annotations: TYLKO_ODCZYT,
+  }, async ({ id_or_url }) => wywolaj(env, ctx, "nieruchomosci/lokal", { id: id_or_url }));
+
+  server.registerTool("list_investments", {
+    title: "New-build investments in a city / Inwestycje deweloperskie w mieście",
+    description: [
+      "New-build housing investments in a Polish city from developer price lists: developer, available units,",
+      "price range, price per m2 from, area range, completion date, data date and cityon.pl link,",
+      "plus the city's median asking price per m2.",
+      "Inwestycje mieszkaniowe w mieście z wykazów deweloperów: deweloper, wolne lokale, zakres cen,",
+      "cena od za m2, metraże, termin oddania, data danych i link, oraz mediana zł/m2 w mieście.",
+    ].join(" "),
+    inputSchema: { city: miasto, limit: limit(10) },
+    annotations: TYLKO_ODCZYT,
+  }, async ({ city, limit }) => wywolaj(env, ctx, "nieruchomosci/inwestycje", { miasto: city, limit }));
+
+  server.registerTool("get_investment", {
+    title: "Investment details / Szczegóły inwestycji",
+    description: [
+      "Details of one new-build investment: developer, address, prices, areas, rooms, units available,",
+      "completion date, website, cityon.pl link and the 10 cheapest available units.",
+      "Pass the investment link or id from list_investments, search_properties or get_property.",
+      "Szczegóły inwestycji: deweloper, adres, ceny, metraże, wolne lokale, termin, link i 10 najtańszych lokali.",
+    ].join(" "),
+    inputSchema: {
+      id_or_url: z.string().min(6).max(300).describe("Investment id or cityon.pl/inwestycja/... link."),
+    },
+    annotations: TYLKO_ODCZYT,
+  }, async ({ id_or_url }) => wywolaj(env, ctx, "nieruchomosci/inwestycja", { id: id_or_url }));
+
+  server.registerTool("get_apartment_prices", {
+    title: "Apartment transaction prices / Ceny transakcyjne mieszkań",
+    description: [
+      "Real transaction prices of apartments in a Polish city from notarial deeds (official Price Register, RCN):",
+      "median price per m2 for all, primary and secondary market, quartiles, median price and area,",
+      "year over year change, districts, number of transactions and a cityon.pl link.",
+      "Ceny transakcyjne mieszkań w mieście z aktów notarialnych (Rejestr Cen Nieruchomości): mediana zł/m2,",
+      "rynek pierwotny i wtórny, kwartyle, zmiana rok do roku, dzielnice i link do cityon.pl.",
+    ].join(" "),
+    inputSchema: { city: miasto },
+    annotations: TYLKO_ODCZYT,
+  }, async ({ city }) => wywolaj(env, ctx, "ceny-mieszkan", { miasto: city }));
+}
