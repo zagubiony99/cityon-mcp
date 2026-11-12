@@ -74,6 +74,35 @@ export async function obsluzMcp(request: Request, env: Env, ctx?: ExecutionConte
   return transport.handleRequest(request);
 }
 
+/**
+ * Adres /mcp otwarty w przeglądarce (12.11.2026). Klient MCP zawsze wysyła `Accept` z
+ * `text/event-stream` albo `application/json`; przeglądarka prosi o `text/html` i dostawała surowy
+ * błąd JSON-RPC „Not Acceptable”. Pokazujemy jej krótką instrukcję, klientom MCP nic się nie zmienia.
+ */
+export function otwartyWPrzegladarce(request: Request): boolean {
+  const accept = request.headers.get("accept") ?? "";
+  return accept.includes("text/html") && !accept.includes("text/event-stream");
+}
+
+export function stronaDlaLudzi(origin: string): string {
+  const adres = `${origin}/mcp`;
+  return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serwer MCP cityon.pl</title><meta name="robots" content="noindex">
+<style>body{font:16px/1.55 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#0f172a;background:#fff}
+code{background:#f1f5f9;padding:2px 6px;border-radius:6px;word-break:break-all}h1{font-size:1.5rem}li{margin:.4rem 0}a{color:#2563eb}</style></head><body>
+<h1>Serwer MCP cityon.pl</h1>
+<p>Ten adres jest dla asystentów AI, nie dla przeglądarki. Daje im dostęp do firm, godzin otwarcia, nieruchomości
+i cen mieszkań z <a href="https://cityon.pl">cityon.pl</a>. Tylko odczyt, bez logowania.</p>
+<p>Adres serwera: <code>${adres}</code></p>
+<ul>
+<li><b>Claude</b>: Ustawienia, Connectors, Add custom connector, wklej adres.</li>
+<li><b>ChatGPT</b>: Ustawienia, Apps &amp; Connectors, tryb deweloperski, Create, wklej adres, bez uwierzytelniania.</li>
+<li><b>Claude Code</b>: <code>claude mcp add --transport http cityon ${adres}</code></li>
+<li><b>Inne klienty</b>: serwer typu HTTP (Streamable HTTP) z tym adresem.</li>
+</ul>
+</body></html>`;
+}
+
 /** Cały routing Workera: /, /health, /mcp. */
 export const handler = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -93,6 +122,11 @@ export const handler = {
     }
     if (url.pathname === "/health") return json({ ok: true, version: WERSJA });
 
+    if (url.pathname === "/mcp" && request.method === "GET" && otwartyWPrzegladarce(request)) {
+      return new Response(stronaDlaLudzi(url.origin), {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" },
+      });
+    }
     if (url.pathname === "/mcp") {
       if (!(await przepusc(request, env))) {
         return json({ error: "Too many requests, try again in a minute. Zbyt wiele zapytań, spróbuj za minutę." },
