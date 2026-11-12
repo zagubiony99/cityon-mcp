@@ -12,6 +12,14 @@ export interface Env {
   LIMITER?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
   /** Sekret wspólny z nginx na mcp.cityon.pl (wrangler secret). Patrz adresKlienta w server.ts. */
   PROXY_SECRET?: string;
+  /**
+   * Adresy IP naszych serwerów, oddzielone przecinkami (12.11.2026). Żądanie z takiego adresu to
+   * pośrednik `cityon.pl/mcp` (trasa Nitro we froncie), więc limit liczymy po `X-Real-IP` klienta,
+   * a nie po wspólnym adresie serwera. Tego nagłówka nie podrobi nikt spoza tych maszyn.
+   */
+  TRUSTED_PROXY_IPS?: string;
+  /** Publiczny adres serwera pokazywany ludziom i w opisie, np. https://cityon.pl/mcp. */
+  PUBLIC_MCP_URL?: string;
 }
 
 export class ApiError extends Error {

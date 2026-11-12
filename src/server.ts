@@ -40,7 +40,10 @@ function json(dane: unknown, status = 200, naglowki: Record<string, string> = {}
 export function adresKlienta(request: Request, env: Env): string {
   const cf = request.headers.get("CF-Connecting-IP") ?? "lokalny";
   const sekret = env.PROXY_SECRET;
-  if (sekret && sekret.length >= 16 && request.headers.get("X-Cityon-Proxy") === sekret) {
+  const zaufane = (env.TRUSTED_PROXY_IPS ?? "").split(",").map(s => s.trim()).filter(Boolean);
+  const odNas = zaufane.includes(cf)
+    || (!!sekret && sekret.length >= 16 && request.headers.get("X-Cityon-Proxy") === sekret);
+  if (odNas) {
     const prawdziwy = request.headers.get("X-Real-IP")?.trim();
     if (prawdziwy && /^[0-9a-fA-F:.]{3,45}$/.test(prawdziwy)) return prawdziwy;
   }
@@ -84,8 +87,7 @@ export function otwartyWPrzegladarce(request: Request): boolean {
   return accept.includes("text/html") && !accept.includes("text/event-stream");
 }
 
-export function stronaDlaLudzi(origin: string): string {
-  const adres = `${origin}/mcp`;
+export function stronaDlaLudzi(adres: string): string {
   return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Serwer MCP cityon.pl</title><meta name="robots" content="noindex">
 <style>body{font:16px/1.55 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#0f172a;background:#fff}
@@ -113,7 +115,7 @@ export const handler = {
       return json({
         name: "cityon.pl MCP server",
         description: "Polish local businesses and real estate for AI assistants. Firmy i nieruchomości z cityon.pl dla asystentów AI.",
-        mcp: `${url.origin}/mcp`,
+        mcp: env.PUBLIC_MCP_URL || `${url.origin}/mcp`,
         transport: "streamable-http",
         version: WERSJA,
         website: "https://cityon.pl",
@@ -123,7 +125,7 @@ export const handler = {
     if (url.pathname === "/health") return json({ ok: true, version: WERSJA });
 
     if (url.pathname === "/mcp" && request.method === "GET" && otwartyWPrzegladarce(request)) {
-      return new Response(stronaDlaLudzi(url.origin), {
+      return new Response(stronaDlaLudzi(env.PUBLIC_MCP_URL || `${url.origin}/mcp`), {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" },
       });
     }

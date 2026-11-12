@@ -121,4 +121,20 @@ describe("pomocnicze", () => {
     expect(adresKlienta(podrobka, e)).toBe("10.0.0.1");
     expect(adresKlienta(zProxy, { API_BASE: "x" })).toBe("10.0.0.1");
   });
+
+  it("adres klienta z X-Real-IP, gdy żądanie przyszło z zaufanego serwera cityon.pl", () => {
+    const e = { API_BASE: "x", TRUSTED_PROXY_IPS: "83.168.88.238" };
+    const odNas = new Request("https://m/mcp", { headers: { "CF-Connecting-IP": "83.168.88.238", "X-Real-IP": "5.6.7.8" } });
+    const obcy = new Request("https://m/mcp", { headers: { "CF-Connecting-IP": "9.9.9.9", "X-Real-IP": "5.6.7.8" } });
+    expect(adresKlienta(odNas, e)).toBe("5.6.7.8");
+    expect(adresKlienta(obcy, e)).toBe("9.9.9.9");
+  });
+
+  it("adres /mcp otwarty w przeglądarce dostaje stronę z instrukcją, nie błąd JSON-RPC", async () => {
+    const env = { API_BASE: "x", PUBLIC_MCP_URL: "https://cityon.pl/mcp" } as any;
+    const ctx = { waitUntil() {}, passThroughOnException() {} } as any;
+    const odp = await handler.fetch(new Request("https://m.test/mcp", { headers: { Accept: "text/html,application/xhtml+xml" } }), env, ctx);
+    expect(odp.headers.get("content-type")).toContain("text/html");
+    expect(await odp.text()).toContain("https://cityon.pl/mcp");
+  });
 });

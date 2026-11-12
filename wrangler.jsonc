@@ -8,7 +8,9 @@
   "observability": { "enabled": true },
   "vars": {
     // Backend z publicznym API /api/public/mcp/*. Lokalnie nadpisz w .dev.vars.
-    "API_BASE": "https://cityon.pl"
+    "API_BASE": "https://cityon.pl",
+    // Serwer cityon.pl: pośrednik cityon.pl/mcp (trasa Nitro). Patrz adresKlienta w server.ts.
+    "TRUSTED_PROXY_IPS": "83.168.88.238"
   },
   // Limit zapytań na IP (Cloudflare Rate Limiting, dostępny na darmowym planie): 60 na minutę.
   "ratelimits": [
