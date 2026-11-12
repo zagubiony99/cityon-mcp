@@ -10,7 +10,9 @@
     // Backend z publicznym API /api/public/mcp/*. Lokalnie nadpisz w .dev.vars.
     "API_BASE": "https://cityon.pl",
     // Serwer cityon.pl: pośrednik cityon.pl/mcp (trasa Nitro). Patrz adresKlienta w server.ts.
-    "TRUSTED_PROXY_IPS": "83.168.88.238"
+    "TRUSTED_PROXY_IPS": "83.168.88.238",
+    // Adres pokazywany ludziom i w opisie serwera (od 13.11.2026 pośrednik we froncie).
+    "PUBLIC_MCP_URL": "https://cityon.pl/mcp"
   },
   // Limit zapytań na IP (Cloudflare Rate Limiting, dostępny na darmowym planie): 60 na minutę.
   "ratelimits": [
