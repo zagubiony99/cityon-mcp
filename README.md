@@ -3,6 +3,10 @@
 Serwer MCP cityon.pl. Daje asystentom AI (Claude, ChatGPT, Perplexity, Le Chat i innym klientom MCP)
 dostęp do katalogu firm i nieruchomości z cityon.pl. Tylko odczyt, bez logowania.
 
+Nieruchomości: ok. 5 tys. ofert od biur nieruchomości z całej Polski (mieszkania, domy, działki, lokale użytkowe,
+hale, garaże, pokoje; sprzedaż i wynajem), plan rozbudowy do ok. 50 tys. ofert do końca 2026 roku, do tego lokale
+z ustawowych wykazów cen deweloperów i ceny transakcyjne z aktów notarialnych.
+
 * Transport: Streamable HTTP, adres `/mcp` (bez sesji).
 * Hosting: Cloudflare Workers, darmowy plan.
 * Dane: publiczne API backendu `https://cityon.pl/api/public/mcp/*`.
@@ -17,13 +21,18 @@ dostęp do katalogu firm i nieruchomości z cityon.pl. Tylko odczyt, bez logowan
 | `get_business` | pełne dane jednej firmy (godziny, adres, www, ocena, telefon gdy właściciel pozwala) |
 | `list_categories` | kategorie z liczbą firm, w mieście albo w całej Polsce |
 | `nearby` | najbliższe firmy wokół punktu, promień do 10 km |
-| `search_properties` | mieszkania i domy na sprzedaż: rynek pierwotny (wykazy deweloperów) i wtórny (ogłoszenia) |
-| `get_property` | jeden lokal lub ogłoszenie, z historią ceny |
+| `search_properties` | oferty nieruchomości w mieście lub w promieniu do 50 km: mieszkania, domy, działki (z rodzajem), lokale użytkowe, hale, garaże, pokoje; sprzedaż lub wynajem; rynek pierwotny (wykazy deweloperów) i wtórny |
+| `get_property` | jedna oferta lub lokal z wykazu, z historią ceny |
+| `get_property_stats` | liczba ofert wg rodzaju i transakcji, w mieście albo w Polsce (z miastami o największej liczbie ofert) |
 | `list_investments` | inwestycje deweloperskie w mieście |
 | `get_investment` | jedna inwestycja z 10 najtańszymi lokalami |
 | `get_apartment_prices` | ceny transakcyjne z aktów notarialnych (Rejestr Cen Nieruchomości) |
 
 Każdy wynik zawiera kanoniczny link do cityon.pl (pole `url`).
+
+Działki, lokale, hale, garaże, pokoje, wynajem, promień wokół miasta i `get_property_stats` wymagają backendu
+z MR https://gitlab.com/cityon/backend/-/merge_requests/636. Na starszym backendzie narzędzie odpowiada krótkim
+komunikatem, że opcja jest właśnie włączana, a mieszkania i domy na sprzedaż działają jak dotąd.
 
 ## Test lokalny
 

@@ -5,7 +5,7 @@ import type { Env } from "./api.js";
 import { INSTRUKCJE, zarejestrujNarzedzia } from "./tools.js";
 import { LimitPamieciowy } from "./limit.js";
 
-export const WERSJA = "0.1.0";
+export const WERSJA = "0.2.0";
 
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -93,8 +93,9 @@ export function stronaDlaLudzi(adres: string): string {
 <style>body{font:16px/1.55 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#0f172a;background:#fff}
 code{background:#f1f5f9;padding:2px 6px;border-radius:6px;word-break:break-all}h1{font-size:1.5rem}li{margin:.4rem 0}a{color:#2563eb}</style></head><body>
 <h1>Serwer MCP cityon.pl</h1>
-<p>Ten adres jest dla asystentów AI, nie dla przeglądarki. Daje im dostęp do firm, godzin otwarcia, nieruchomości
-i cen mieszkań z <a href="https://cityon.pl">cityon.pl</a>. Tylko odczyt, bez logowania.</p>
+<p>Ten adres jest dla asystentów AI, nie dla przeglądarki. Daje im dostęp do firm, godzin otwarcia, ok. 5 tys. ofert
+nieruchomości (mieszkania, domy, działki, lokale, na sprzedaż i wynajem) i cen mieszkań z <a href="https://cityon.pl">cityon.pl</a>.
+Tylko odczyt, bez logowania.</p>
 <p>Adres serwera: <code>${adres}</code></p>
 <ul>
 <li><b>Claude</b>: Ustawienia, Connectors, Add custom connector, wklej adres.</li>
@@ -114,7 +115,8 @@ export const handler = {
     if (url.pathname === "/" || url.pathname === "") {
       return json({
         name: "cityon.pl MCP server",
-        description: "Polish local businesses and real estate for AI assistants. Firmy i nieruchomości z cityon.pl dla asystentów AI.",
+        description: "Polish local businesses and about 5,000 real estate listings (for sale and rent, growing to about 50,000 "
+          + "by the end of 2026) for AI assistants. Firmy i ok. 5 tys. ofert nieruchomości z cityon.pl dla asystentów AI.",
         mcp: env.PUBLIC_MCP_URL || `${url.origin}/mcp`,
         transport: "streamable-http",
         version: WERSJA,

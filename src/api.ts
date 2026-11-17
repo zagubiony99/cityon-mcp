@@ -30,7 +30,7 @@ export class ApiError extends Error {
 
 const CACHE_SEKUND = 300;
 const LIMIT_CZASU_MS = 8000;
-const USER_AGENT = "cityon-mcp/0.1 (+https://mcp.cityon.pl)";
+const USER_AGENT = "cityon-mcp/0.2 (+https://cityon.pl/mcp)";
 
 export type Parametry = Record<string, string | number | boolean | undefined | null>;
 

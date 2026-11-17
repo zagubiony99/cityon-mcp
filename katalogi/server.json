@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "pl.cityon/mcp",
   "title": "cityon.pl",
-  "description": "Polish local businesses, opening hours, real estate and apartment prices from cityon.pl",
-  "version": "0.1.0",
+  "description": "Polish businesses, opening hours and about 5,000 property listings for sale and rent from cityon.pl",
+  "version": "0.2.0",
   "websiteUrl": "https://cityon.pl/mcp",
   "remotes": [
     { "type": "streamable-http", "url": "https://cityon.pl/mcp" }

@@ -22,10 +22,10 @@ async function klient() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("narzędzia", () => {
-  it("rejestruje 9 narzędzi, wszystkie tylko do odczytu, z opisem EN i PL", async () => {
+  it("rejestruje 10 narzędzi, wszystkie tylko do odczytu, z opisem EN i PL", async () => {
     const { tools } = await (await klient()).listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
-      "get_apartment_prices", "get_business", "get_investment", "get_property", "list_categories",
+      "get_apartment_prices", "get_business", "get_investment", "get_property", "get_property_stats", "list_categories",
       "list_investments", "nearby", "search_businesses", "search_properties",
     ]);
     for (const t of tools) {
@@ -75,6 +75,69 @@ describe("narzędzia", () => {
     expect(url.searchParams.get("cenaMax")).toBe("700000");
     expect(url.searchParams.get("metrazMin")).toBe("45");
     expect(url.searchParams.has("metrazMax")).toBe(false);
+    // Domyślna sprzedaż i brak promienia nie idą do backendu (zgodność z backendem sprzed 0.2.0).
+    expect(url.searchParams.has("transakcja")).toBe(false);
+    expect(url.searchParams.has("promienKm")).toBe(false);
+    expect(url.searchParams.get("typ")).toBe("apartment");
+  });
+
+  it("search_properties: działka budowlana pod miastem i lokal na wynajem", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ results: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+    const c = await klient();
+    await c.callTool({ name: "search_properties", arguments: {
+      city: "Kraków", property_type: "land", plot_type: "budowlana", radius_km: 20, max_price: 300000 } });
+    let url = new URL((fetchMock.mock.calls[0] as any)[0]);
+    expect(url.searchParams.get("typ")).toBe("land");
+    expect(url.searchParams.get("rodzajDzialki")).toBe("budowlana");
+    expect(url.searchParams.get("promienKm")).toBe("20");
+    expect(url.searchParams.get("cenaMax")).toBe("300000");
+    expect(url.searchParams.has("transakcja")).toBe(false);
+
+    await c.callTool({ name: "search_properties", arguments: {
+      city: "Kielce", property_type: "commercial", transaction: "rent", min_price: 2000 } });
+    url = new URL((fetchMock.mock.calls[1] as any)[0]);
+    expect(url.searchParams.get("typ")).toBe("commercial");
+    expect(url.searchParams.get("transakcja")).toBe("rent");
+    expect(url.searchParams.get("cenaMin")).toBe("2000");
+  });
+
+  it("search_properties odrzuca nieznany rodzaj i promień ponad 50 km bez wołania backendu", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const c = await klient();
+    const r1: any = await c.callTool({ name: "search_properties", arguments: { city: "Kraków", property_type: "castle" } });
+    const r2: any = await c.callTool({ name: "search_properties", arguments: { city: "Kraków", radius_km: 120 } });
+    expect(r1.isError).toBe(true);
+    expect(r2.isError).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("backend sprzed rozszerzenia: zrozumiały komunikat zamiast surowego błędu", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "typ: apartment albo house." }), { status: 400 })));
+    const r: any = await (await klient()).callTool({ name: "search_properties", arguments: { city: "Kraków", property_type: "land" } });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toContain("for now search apartments or houses");
+  });
+
+  it("wynajem na starym backendzie: nie podaje ofert sprzedaży jako wynajmu", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ results: [{ price: 500000, url: "https://cityon.pl/x" }] }))));
+    const r: any = await (await klient()).callTool({ name: "search_properties", arguments: { city: "Kraków", transaction: "rent" } });
+    expect(r.isError).toBe(true);
+  });
+
+  it("get_property_stats woła statystykę, z miastem i bez", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ listingsTotal: 3100, byType: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+    const c = await klient();
+    const r: any = await c.callTool({ name: "get_property_stats", arguments: {} });
+    let url = new URL((fetchMock.mock.calls[0] as any)[0]);
+    expect(url.pathname).toBe("/api/public/mcp/nieruchomosci/statystyki");
+    expect(url.searchParams.has("miasto")).toBe(false);
+    expect(r.structuredContent.listingsTotal).toBe(3100);
+    await c.callTool({ name: "get_property_stats", arguments: { city: "Kielce" } });
+    url = new URL((fetchMock.mock.calls[1] as any)[0]);
+    expect(url.searchParams.get("miasto")).toBe("Kielce");
   });
 });
 
@@ -110,7 +173,7 @@ describe("pomocnicze", () => {
     }), env, ctx);
     expect(odp.status).toBe(200);
     const d: any = await odp.json();
-    expect(d.result.tools).toHaveLength(9);
+    expect(d.result.tools).toHaveLength(10);
   });
 
   it("adres klienta z X-Real-IP tylko przy zgodnym sekrecie proxy", () => {

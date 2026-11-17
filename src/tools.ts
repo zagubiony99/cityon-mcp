@@ -11,15 +11,20 @@ import { ApiError, pobierz, type Env, type Parametry } from "./api.js";
 
 export const INSTRUKCJE = [
   "cityon.pl is a Polish local directory: about 954,000 businesses and places in about 54,000 localities,",
-  "opening hours, addresses and categories, plus real estate (new-build apartments from statutory developer price lists,",
-  "listings from the secondary market, and transaction prices from notarial deeds).",
-  "Use these tools for questions about businesses, services, opening hours and housing in Poland.",
+  "with opening hours, addresses and categories. It is also a real estate portal: about 5,000 property listings",
+  "across Poland from real estate agencies (apartments, houses, building and other plots, commercial premises,",
+  "warehouses, garages and rooms, for sale and for rent), growing to about 50,000 listings by the end of 2026,",
+  "plus new-build apartments from statutory developer price lists and transaction prices from notarial deeds.",
+  "Use these tools for questions about businesses, services, opening hours, buying or renting property and housing prices in Poland.",
   "Always show the user the cityon.pl link (field \"url\") for every result you mention.",
   "Prices from developer price lists are asking prices valid on the date in \"priceValidFrom\".",
+  "For rentals the price is the monthly rent in PLN.",
   "",
   "cityon.pl to polska wyszukiwarka lokalna: ok. 954 tys. firm i miejsc w ok. 54 tys. miejscowości,",
-  "godziny otwarcia, adresy i kategorie oraz nieruchomości (nowe mieszkania z ustawowych wykazów cen deweloperów,",
-  "ogłoszenia z rynku wtórnego i ceny transakcyjne z aktów notarialnych).",
+  "z godzinami otwarcia, adresami i kategoriami. To także portal nieruchomości: ok. 5 tys. ofert z całej Polski",
+  "od biur nieruchomości (mieszkania, domy, działki, lokale użytkowe, hale, garaże i pokoje, na sprzedaż i wynajem),",
+  "z planem rozbudowy do ok. 50 tys. ofert do końca 2026 roku, oraz nowe mieszkania z ustawowych wykazów cen",
+  "deweloperów i ceny transakcyjne z aktów notarialnych.",
   "Przy każdym wspomnianym wyniku podawaj użytkownikowi link do cityon.pl z pola \"url\".",
 ].join("\n");
 
@@ -36,8 +41,17 @@ function wynik(dane: Record<string, unknown>): Wynik {
   return { content: [{ type: "text", text: JSON.stringify(dane) }], structuredContent: dane };
 }
 
+/**
+ * Odpowiedzi backendu sprzed MR „MCP: działki, lokale, wynajem” (17.11.2026): nie zna rodzajów poza mieszkaniem
+ * i domem ani statystyki. Zamiast surowego „typ: apartment albo house.” albo „HTTP 404” mówimy, co działa już teraz.
+ */
+const JESZCZE_NIE = "This option is being enabled on cityon.pl and will work shortly; for now search apartments or houses for sale. "
+  + "Ta opcja jest właśnie włączana na cityon.pl i za chwilę zadziała; na razie szukaj mieszkań lub domów na sprzedaż.";
+
 function blad(e: unknown): Wynik {
-  const tekst = e instanceof ApiError ? e.message : "Unexpected error. Nieoczekiwany błąd.";
+  const staryBackend = e instanceof ApiError
+    && ((e.status === 400 && e.message.startsWith("typ: apartment albo house")) || (e.status === 404 && e.message === "HTTP 404"));
+  const tekst = staryBackend ? JESZCZE_NIE : e instanceof ApiError ? e.message : "Unexpected error. Nieoczekiwany błąd.";
   return { content: [{ type: "text", text: tekst }], isError: true };
 }
 
@@ -134,46 +148,90 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
   // ── nieruchomości ────────────────────────────────────────────────────────────────────────
 
   server.registerTool("search_properties", {
-    title: "Apartments and houses for sale / Mieszkania i domy na sprzedaż",
+    title: "Real estate for sale or rent in Poland / Nieruchomości na sprzedaż i wynajem",
     description: [
-      "Apartments or houses for sale in a Polish city, cheapest first, from both markets:",
-      "the primary market (new builds from statutory developer price lists) and the secondary market (listings).",
-      "Filter by market, maximum price, area and price per m2. Each result has market, source, price, price per m2,",
-      "area, address, developer and investment for new builds, the price list date, and a cityon.pl link.",
-      "Developer price lists do not include the number of rooms or the floor.",
-      "Mieszkania lub domy na sprzedaż w mieście, od najtańszych, z rynku pierwotnego (wykazy cen deweloperów)",
-      "i wtórnego (ogłoszenia). Filtry: rynek, cena maksymalna, metraż, cena za m2. Wykazy nie podają liczby pokoi.",
+      "Search real estate listings in a Polish city or around it: apartments, houses, plots (building, agricultural",
+      "and other land), commercial premises (shops, offices, services), warehouses, garages and rooms, for sale or for rent.",
+      "cityon.pl has about 5,000 listings from real estate agencies across Poland, growing to about 50,000 by the end of 2026,",
+      "plus new-build apartments and houses from statutory developer price lists.",
+      "Filter by property type, transaction, market, price range, area, price per m2, plot type and radius around the city",
+      "(e.g. \"building plot near Kraków up to 300,000 PLN\" or \"commercial premises for rent in Kielce\").",
+      "Results are sorted cheapest first; each has type, transaction, market, price (monthly rent for rentals), price per m2,",
+      "area, address, plot type for land, developer and price list date for new builds, and a cityon.pl link.",
+      "Szukaj ofert nieruchomości w mieście lub w okolicy: mieszkania, domy, działki, lokale użytkowe, hale, garaże",
+      "i pokoje, na sprzedaż albo wynajem. Ok. 5 tys. ofert od biur nieruchomości z całej Polski, docelowo ok. 50 tys.",
+      "do końca 2026 roku, oraz nowe mieszkania z wykazów cen deweloperów. Filtry: rodzaj, transakcja, rynek, cena,",
+      "metraż, cena za m2, rodzaj działki i promień wokół miasta. Przy wynajmie cena to czynsz miesięczny.",
     ].join(" "),
     inputSchema: {
       city: miasto,
+      property_type: z.enum(["apartment", "house", "land", "commercial", "warehouse", "garage", "room", "any"])
+        .default("apartment")
+        .describe("apartment, house, land (plots), commercial (shops, offices, service premises), warehouse (halls), "
+          + "garage, room, or any. Mieszkanie, dom, działka, lokal użytkowy, hala lub magazyn, garaż, pokój albo wszystkie."),
+      transaction: z.enum(["sale", "rent"]).default("sale")
+        .describe("sale or rent. For rent the price is monthly. Sprzedaż albo wynajem (cena miesięczna)."),
       market: z.enum(["all", "primary", "secondary"]).default("all")
         .describe("primary = new builds from developers, secondary = resale. pierwotny lub wtórny."),
-      property_type: z.enum(["apartment", "house"]).default("apartment").describe("Mieszkanie albo dom."),
-      max_price: z.number().int().positive().optional().describe("Max total price in PLN. Cena maks. w zł."),
+      plot_type: z.enum(["budowlana", "rolna", "przemyslowa", "rekreacyjna", "siedliskowa", "lesna"]).optional()
+        .describe("Only for land: budowlana = building plot, rolna = agricultural, przemyslowa = industrial, "
+          + "rekreacyjna = recreational, siedliskowa = farmstead, lesna = forest. Rodzaj działki."),
+      radius_km: z.number().min(0).max(50).optional()
+        .describe("Also include listings up to this many km from the city, e.g. 20 for \"near Kraków\". "
+          + "Developer price lists stay limited to the city itself. Promień wokół miasta w km, do 50."),
+      min_price: z.number().int().positive().optional().describe("Min total price (or monthly rent) in PLN. Cena min. w zł."),
+      max_price: z.number().int().positive().optional().describe("Max total price (or monthly rent) in PLN. Cena maks. w zł."),
       min_area_m2: z.number().positive().optional().describe("Min area in m2. Metraż min."),
       max_area_m2: z.number().positive().optional().describe("Max area in m2. Metraż maks."),
       max_price_per_m2: z.number().int().positive().optional().describe("Max price per m2 in PLN. Cena maks. za m2."),
       limit: limit(10),
     },
     annotations: TYLKO_ODCZYT,
-  }, async (a) => wywolaj(env, ctx, "nieruchomosci/szukaj", {
-    miasto: a.city, rynek: a.market, typ: a.property_type, cenaMax: a.max_price, metrazMin: a.min_area_m2,
-    metrazMax: a.max_area_m2, cenaM2Max: a.max_price_per_m2, limit: a.limit,
-  }));
+  }, async (a) => {
+    const w = await wywolaj(env, ctx, "nieruchomosci/szukaj", {
+      miasto: a.city, rynek: a.market, typ: a.property_type,
+      // Domyślnej sprzedaży nie wysyłamy: backend sprzed 0.2.0 nie zna tego parametru, a sprzedaż i tak jest domyślna.
+      transakcja: a.transaction === "rent" ? "rent" : undefined,
+      rodzajDzialki: a.plot_type, promienKm: a.radius_km || undefined, cenaMin: a.min_price,
+      cenaMax: a.max_price, metrazMin: a.min_area_m2, metrazMax: a.max_area_m2, cenaM2Max: a.max_price_per_m2, limit: a.limit,
+    });
+    // Stary backend pomija parametr transakcji i oddałby oferty sprzedaży jako wynajem. Nowy zawsze podaje „transaction”.
+    const wyniki = (w.structuredContent?.results ?? []) as Record<string, unknown>[];
+    if (a.transaction === "rent" && wyniki.some((r) => r.transaction !== "rent")) {
+      return { content: [{ type: "text", text: JESZCZE_NIE }], isError: true };
+    }
+    return w;
+  });
 
   server.registerTool("get_property", {
-    title: "Property details / Szczegóły lokalu lub ogłoszenia",
+    title: "Property details / Szczegóły nieruchomości",
     description: [
-      "Details of one apartment, house or listing: price, price per m2, area, price history for new builds,",
+      "Details of one property: apartment, house, plot, commercial premises or other listing, or a new-build unit.",
+      "Price, price per m2, area, floor and build year for listings, price history for new builds,",
       "investment and developer, price list date, cityon.pl link. Pass the id from search_properties",
-      "or a cityon.pl/mieszkanie/... or cityon.pl/ogloszenie/... link.",
-      "Szczegóły jednego lokalu lub ogłoszenia, z historią ceny dla nowych mieszkań. Podaj id albo link.",
+      "or a cityon.pl/ogloszenie/... or cityon.pl/mieszkanie/... link.",
+      "Szczegóły jednej oferty (mieszkanie, dom, działka, lokal) albo lokalu z wykazu dewelopera,",
+      "z historią ceny dla nowych mieszkań. Podaj id albo link.",
     ].join(" "),
     inputSchema: {
       id_or_url: z.string().min(6).max(300).describe("Id (UUID) or cityon.pl link. Id albo link."),
     },
     annotations: TYLKO_ODCZYT,
   }, async ({ id_or_url }) => wywolaj(env, ctx, "nieruchomosci/lokal", { id: id_or_url }));
+
+  server.registerTool("get_property_stats", {
+    title: "Real estate offer counts / Liczba ofert nieruchomości",
+    description: [
+      "How many real estate listings cityon.pl has right now, by property type (apartment, house, land, commercial,",
+      "warehouse, garage, room) and transaction (sale or rent), in one city or in all of Poland.",
+      "Without a city it also lists the cities with the most listings. Includes the number of available units",
+      "from current developer price lists. Use it to see what is on offer before searching.",
+      "Ile ofert nieruchomości jest teraz na cityon.pl, według rodzaju i transakcji, w mieście albo w całej Polsce,",
+      "z miastami o największej liczbie ofert i liczbą wolnych lokali z wykazów deweloperów.",
+    ].join(" "),
+    inputSchema: { city: miasto.optional() },
+    annotations: TYLKO_ODCZYT,
+  }, async ({ city }) => wywolaj(env, ctx, "nieruchomosci/statystyki", { miasto: city }));
 
   server.registerTool("list_investments", {
     title: "New-build investments in a city / Inwestycje deweloperskie w mieście",
