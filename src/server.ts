@@ -65,7 +65,7 @@ async function przepusc(request: Request, env: Env): Promise<boolean> {
  */
 export async function obsluzMcp(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
   const server = new McpServer(
-    { name: "cityon", title: "cityon.pl", version: WERSJA, websiteUrl: "https://cityon.pl" },
+    { name: "cityon", title: "cityon.pl: Poland real estate and local businesses", version: WERSJA, websiteUrl: "https://cityon.pl" },
     { instructions: INSTRUKCJE, jsonSchemaValidator: new CfWorkerJsonSchemaValidator() },
   );
   zarejestrujNarzedzia(server, env, ctx);
@@ -115,8 +115,8 @@ export const handler = {
     if (url.pathname === "/" || url.pathname === "") {
       return json({
         name: "cityon.pl MCP server",
-        description: "Polish local businesses and about 5,000 real estate listings (for sale and rent, growing to about 50,000 "
-          + "by the end of 2026) for AI assistants. Firmy i ok. 5 tys. ofert nieruchomości z cityon.pl dla asystentów AI.",
+        description: "Real estate in Poland: about 5,000 property listings (for sale and rent, growing to about 50,000 "
+          + "by the end of 2026) plus local businesses, for AI assistants. Firmy i ok. 5 tys. ofert nieruchomości z cityon.pl dla asystentów AI.",
         mcp: env.PUBLIC_MCP_URL || `${url.origin}/mcp`,
         transport: "streamable-http",
         version: WERSJA,

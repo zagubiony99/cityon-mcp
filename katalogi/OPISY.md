@@ -13,7 +13,7 @@ Warunek wstępny: scalony i wdrożony MR frontu !694 (adres https://cityon.pl/mc
 - Kategorie: Real estate, Local search, Maps & location, Data
 
 ### Krótki opis (EN, do 100 znaków)
-Polish businesses, opening hours and about 5,000 property listings for sale and rent from cityon.pl
+Real estate in Poland: about 5,000 property listings for sale and rent, plus local businesses
 
 ### Opis (EN)
 Real estate and local businesses in Poland from cityon.pl. The real estate part has about 5,000 listings from
