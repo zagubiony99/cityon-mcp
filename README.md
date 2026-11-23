@@ -1,5 +1,7 @@
 # cityon-mcp
 
+[![zagubiony99/cityon-mcp MCP server](https://glama.ai/mcp/servers/zagubiony99/cityon-mcp/badges/score.svg)](https://glama.ai/mcp/servers/zagubiony99/cityon-mcp)
+
 Remote MCP server for [cityon.pl](https://cityon.pl): real estate listings and local businesses in Poland.
 Read-only, no login. Endpoint: `https://cityon.pl/mcp` (Streamable HTTP). Registry name: `pl.cityon/mcp`.
 
