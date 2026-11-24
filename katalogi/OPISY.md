@@ -1,4 +1,4 @@
-# Wpisy do katalogów MCP (szkic 12.11.2026; 19.11.2026 wersja 0.3.0: ok. 38 tys. ofert)
+# Wpisy do katalogów MCP (szkic 12.11.2026; 24.11.2026 wersja 0.4.0: ok. 70 tys. ofert)
 
 Nic z tego nie jest jeszcze wysłane. Każdy wpis wysyłamy dopiero po akceptacji właściciela.
 Warunek wstępny: scalony i wdrożony MR frontu !694 (adres https://cityon.pl/mcp i /polityka-prywatnosci-mcp).
@@ -13,12 +13,12 @@ Warunek wstępny: scalony i wdrożony MR frontu !694 (adres https://cityon.pl/mc
 - Kategorie: Real estate, Local search, Maps & location, Data
 
 ### Krótki opis (EN, do 100 znaków)
-Real estate in Poland: about 38,000 property listings for sale and rent, plus local businesses
+Real estate in Poland: about 70,000 property listings for sale and rent, plus local businesses
 
 ### Opis (EN)
-Real estate and local businesses in Poland from cityon.pl. The real estate part has about 38,000 listings from
+Real estate and local businesses in Poland from cityon.pl. The real estate part has about 70,000 listings from
 real estate agencies across Poland: apartments, houses, building and agricultural plots, commercial premises,
-warehouses, garages and rooms, for sale and for rent. We plan to grow to about 50,000 listings by the end of 2026.
+warehouses, garages and rooms, for sale and for rent. Listings are updated daily.
 Assistants can search listings in a city or within a radius around it (for example a building plot near Kraków
 up to 300,000 PLN, or commercial premises for rent in Kielce), filter by price, area and price per m², check how
 many offers there are by type and city, browse new-build apartments from statutory developer price lists, and get
@@ -27,9 +27,9 @@ The directory also covers about 954,000 businesses and places with opening hours
 Read only, no account needed. Every result links back to the source page on cityon.pl.
 
 ### Opis (PL)
-Nieruchomości i firmy z cityon.pl dla asystentów AI. Część nieruchomości to ok. 38 tys. ofert od biur nieruchomości
+Nieruchomości i firmy z cityon.pl dla asystentów AI. Część nieruchomości to ok. 70 tys. ofert od biur nieruchomości
 z całej Polski: mieszkania, domy, działki budowlane i rolne, lokale użytkowe, hale, garaże i pokoje, na sprzedaż
-i wynajem. Do końca 2026 roku planujemy rozbudowę do ok. 50 tys. ofert. Asystent znajdzie oferty w mieście albo
+i wynajem. Oferty są aktualizowane codziennie. Asystent znajdzie oferty w mieście albo
 w promieniu wokół niego (np. działka budowlana pod Krakowem do 300 tys. zł, lokal na wynajem w Kielcach),
 przefiltruje je po cenie, metrażu i cenie za m², sprawdzi liczbę ofert według rodzaju i miasta, przejrzy nowe
 mieszkania z ustawowych wykazów cen deweloperów i poda ceny transakcyjne z aktów notarialnych (Rejestr Cen

@@ -11,9 +11,9 @@ import { ApiError, pobierz, type Env, type Parametry } from "./api.js";
 
 export const INSTRUKCJE = [
   "cityon.pl is a Polish local directory: about 954,000 businesses and places in about 54,000 localities,",
-  "with opening hours, addresses and categories. It is also a real estate portal: about 38,000 property listings",
+  "with opening hours, addresses and categories. It is also a real estate portal: about 70,000 property listings",
   "across Poland from real estate agencies (apartments, houses, building and other plots, commercial premises,",
-  "warehouses, garages and rooms, for sale and for rent), growing to about 50,000 listings by the end of 2026,",
+  "warehouses, garages and rooms, for sale and for rent), updated daily,",
   "plus new-build apartments from statutory developer price lists and transaction prices from notarial deeds.",
   "Use these tools for questions about businesses, services, opening hours, buying or renting property and housing prices in Poland.",
   "Always show the user the cityon.pl link (field \"url\") for every result you mention.",
@@ -21,9 +21,9 @@ export const INSTRUKCJE = [
   "For rentals the price is the monthly rent in PLN.",
   "",
   "cityon.pl to polska wyszukiwarka lokalna: ok. 954 tys. firm i miejsc w ok. 54 tys. miejscowości,",
-  "z godzinami otwarcia, adresami i kategoriami. To także portal nieruchomości: ok. 38 tys. ofert z całej Polski",
+  "z godzinami otwarcia, adresami i kategoriami. To także portal nieruchomości: ok. 70 tys. ofert z całej Polski",
   "od biur nieruchomości (mieszkania, domy, działki, lokale użytkowe, hale, garaże i pokoje, na sprzedaż i wynajem),",
-  "z planem rozbudowy do ok. 50 tys. ofert do końca 2026 roku, oraz nowe mieszkania z ustawowych wykazów cen",
+  "aktualizowanych codziennie, oraz nowe mieszkania z ustawowych wykazów cen",
   "deweloperów i ceny transakcyjne z aktów notarialnych.",
   "Przy każdym wspomnianym wyniku podawaj użytkownikowi link do cityon.pl z pola \"url\".",
 ].join("\n");
@@ -152,15 +152,15 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     description: [
       "Search real estate listings in a Polish city or around it: apartments, houses, plots (building, agricultural",
       "and other land), commercial premises (shops, offices, services), warehouses, garages and rooms, for sale or for rent.",
-      "cityon.pl has about 38,000 listings from real estate agencies across Poland, growing to about 50,000 by the end of 2026,",
+      "cityon.pl has about 70,000 listings from real estate agencies across Poland, updated daily,",
       "plus new-build apartments and houses from statutory developer price lists.",
       "Filter by property type, transaction, market, price range, area, price per m2, plot type and radius around the city",
       "(e.g. \"building plot near Kraków up to 300,000 PLN\" or \"commercial premises for rent in Kielce\").",
       "Results are sorted cheapest first; each has type, transaction, market, price (monthly rent for rentals), price per m2,",
       "area, address, plot type for land, developer and price list date for new builds, and a cityon.pl link.",
       "Szukaj ofert nieruchomości w mieście lub w okolicy: mieszkania, domy, działki, lokale użytkowe, hale, garaże",
-      "i pokoje, na sprzedaż albo wynajem. Ok. 38 tys. ofert od biur nieruchomości z całej Polski, docelowo ok. 50 tys.",
-      "do końca 2026 roku, oraz nowe mieszkania z wykazów cen deweloperów. Filtry: rodzaj, transakcja, rynek, cena,",
+      "i pokoje, na sprzedaż albo wynajem. Ok. 70 tys. ofert od biur nieruchomości z całej Polski, aktualizowanych",
+      "codziennie, oraz nowe mieszkania z wykazów cen deweloperów. Filtry: rodzaj, transakcja, rynek, cena,",
       "metraż, cena za m2, rodzaj działki i promień wokół miasta. Przy wynajmie cena to czynsz miesięczny.",
     ].join(" "),
     inputSchema: {
