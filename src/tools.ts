@@ -64,9 +64,12 @@ async function wywolaj(env: Env, ctx: ExecutionContext | undefined, sciezka: str
 }
 
 export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: ExecutionContext): void {
+  // Katalog konektorów Claude czyta nazwę narzędzia z annotations.title (26.11.2026), więc dublujemy tytuł.
+  const rejestruj: McpServer["registerTool"] = ((name: string, cfg: any, cb: any) =>
+    server.registerTool(name, { ...cfg, annotations: { ...cfg.annotations, title: cfg.title } }, cb)) as any;
   // ── firmy ────────────────────────────────────────────────────────────────────────────────
 
-  server.registerTool("search_businesses", {
+  rejestruj("search_businesses", {
     title: "Search businesses in Poland / Szukaj firm",
     description: [
       "Find businesses and places in Poland by name or type, optionally in a city and category.",
@@ -87,7 +90,7 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
   }, async ({ query, city, category, limit }) =>
     wywolaj(env, ctx, "szukaj", { q: query, miasto: city, kategoria: category, limit }));
 
-  server.registerTool("get_business", {
+  rejestruj("get_business", {
     title: "Business details / Szczegóły firmy",
     description: [
       "Full details of one business: categories, address, coordinates, opening hours for each weekday,",
@@ -109,7 +112,7 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     }
   });
 
-  server.registerTool("list_categories", {
+  rejestruj("list_categories", {
     title: "Business categories / Kategorie firm",
     description: [
       "List business categories with the number of businesses: in a given city, or the largest ones in Poland.",
@@ -125,7 +128,7 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     annotations: TYLKO_ODCZYT,
   }, async ({ city, limit }) => wywolaj(env, ctx, "kategorie", { miasto: city, limit }));
 
-  server.registerTool("nearby", {
+  rejestruj("nearby", {
     title: "Businesses nearby / Firmy w pobliżu",
     description: [
       "Find the closest businesses around a point in Poland, optionally of one category, within a radius up to 10 km.",
@@ -147,7 +150,7 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
 
   // ── nieruchomości ────────────────────────────────────────────────────────────────────────
 
-  server.registerTool("search_properties", {
+  rejestruj("search_properties", {
     title: "Real estate for sale or rent in Poland / Nieruchomości na sprzedaż i wynajem",
     description: [
       "Search real estate listings in a Polish city or around it: apartments, houses, plots (building, agricultural",
@@ -203,7 +206,7 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     return w;
   });
 
-  server.registerTool("get_property", {
+  rejestruj("get_property", {
     title: "Property details / Szczegóły nieruchomości",
     description: [
       "Details of one property: apartment, house, plot, commercial premises or other listing, or a new-build unit.",
@@ -219,7 +222,7 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     annotations: TYLKO_ODCZYT,
   }, async ({ id_or_url }) => wywolaj(env, ctx, "nieruchomosci/lokal", { id: id_or_url }));
 
-  server.registerTool("get_property_stats", {
+  rejestruj("get_property_stats", {
     title: "Real estate offer counts / Liczba ofert nieruchomości",
     description: [
       "How many real estate listings cityon.pl has right now, by property type (apartment, house, land, commercial,",
@@ -233,7 +236,7 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     annotations: TYLKO_ODCZYT,
   }, async ({ city }) => wywolaj(env, ctx, "nieruchomosci/statystyki", { miasto: city }));
 
-  server.registerTool("list_investments", {
+  rejestruj("list_investments", {
     title: "New-build investments in a city / Inwestycje deweloperskie w mieście",
     description: [
       "New-build housing investments in a Polish city from developer price lists: developer, available units,",
@@ -246,7 +249,7 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     annotations: TYLKO_ODCZYT,
   }, async ({ city, limit }) => wywolaj(env, ctx, "nieruchomosci/inwestycje", { miasto: city, limit }));
 
-  server.registerTool("get_investment", {
+  rejestruj("get_investment", {
     title: "Investment details / Szczegóły inwestycji",
     description: [
       "Details of one new-build investment: developer, address, prices, areas, rooms, units available,",
@@ -260,7 +263,7 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     annotations: TYLKO_ODCZYT,
   }, async ({ id_or_url }) => wywolaj(env, ctx, "nieruchomosci/inwestycja", { id: id_or_url }));
 
-  server.registerTool("get_apartment_prices", {
+  rejestruj("get_apartment_prices", {
     title: "Apartment transaction prices / Ceny transakcyjne mieszkań",
     description: [
       "Real transaction prices of apartments in a Polish city from notarial deeds (official Price Register, RCN):",
