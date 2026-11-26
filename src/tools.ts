@@ -83,7 +83,7 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
         .describe("Business name or type, e.g. \"pizzeria\", \"Żabka\". Nazwa lub rodzaj firmy."),
       city: miasto.optional(),
       category: z.string().max(100).optional()
-        .describe("Category slug from list_categories, e.g. \"pizzerie\". Slug kategorii z list_categories."),
+        .describe("Category slug, e.g. \"pizzerie\". Slug kategorii, np. \"pizzerie\"."),
       limit: limit(10),
     },
     annotations: TYLKO_ODCZYT,
@@ -95,9 +95,9 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     description: [
       "Full details of one business: categories, address, coordinates, opening hours for each weekday,",
       "website and social links, rating from cityon.pl reviews, phone number when the owner allows it, cityon.pl link.",
-      "Pass the id or slug from search_businesses, or a cityon.pl/miejsce/... link.",
+      "Accepts a business id, slug or cityon.pl/miejsce/... link.",
       "Pełne dane jednej firmy: kategorie, adres, współrzędne, godziny na każdy dzień, strona www, ocena,",
-      "telefon (gdy właściciel go udostępnia) i link. Podaj id albo slug z search_businesses lub link cityon.pl/miejsce/...",
+      "telefon (gdy właściciel go udostępnia) i link. Przyjmuje id, slug albo link cityon.pl/miejsce/...",
     ].join(" "),
     inputSchema: {
       id_or_slug: z.string().min(3).max(200)
@@ -116,9 +116,9 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     title: "Business categories / Kategorie firm",
     description: [
       "List business categories with the number of businesses: in a given city, or the largest ones in Poland.",
-      "Each category has a slug for search_businesses and nearby, and a cityon.pl link to the category page.",
+      "Each category has a slug and a cityon.pl link to the category page.",
       "Lista kategorii firm z liczbą firm: w danym mieście albo największe w Polsce.",
-      "Każda kategoria ma slug do search_businesses i nearby oraz link do strony kategorii na cityon.pl.",
+      "Każda kategoria ma slug i link do strony kategorii na cityon.pl.",
     ].join(" "),
     inputSchema: {
       city: miasto.optional(),
@@ -140,7 +140,7 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
       lat: z.number().min(48.9).max(55.1).describe("Latitude. Szerokość geograficzna."),
       lng: z.number().min(14).max(24.2).describe("Longitude. Długość geograficzna."),
       category: z.string().max(100).optional()
-        .describe("Category slug from list_categories. Slug kategorii z list_categories."),
+        .describe("Category slug, e.g. \"apteki\". Slug kategorii, np. \"apteki\"."),
       radius_km: z.number().min(0.1).max(10).default(2).describe("Radius in km, up to 10. Promień w km, do 10."),
       limit: limit(10),
     },
@@ -211,7 +211,7 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     description: [
       "Details of one property: apartment, house, plot, commercial premises or other listing, or a new-build unit.",
       "Price, price per m2, area, floor and build year for listings, price history for new builds,",
-      "investment and developer, price list date, cityon.pl link. Pass the id from search_properties",
+      "investment and developer, price list date, cityon.pl link. Accepts a listing id",
       "or a cityon.pl/ogloszenie/... or cityon.pl/mieszkanie/... link.",
       "Szczegóły jednej oferty (mieszkanie, dom, działka, lokal) albo lokalu z wykazu dewelopera,",
       "z historią ceny dla nowych mieszkań. Podaj id albo link.",
@@ -254,7 +254,7 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     description: [
       "Details of one new-build investment: developer, address, prices, areas, rooms, units available,",
       "completion date, website, cityon.pl link and the 10 cheapest available units.",
-      "Pass the investment link or id from list_investments, search_properties or get_property.",
+      "Accepts an investment id or cityon.pl/inwestycja/... link.",
       "Szczegóły inwestycji: deweloper, adres, ceny, metraże, wolne lokale, termin, link i 10 najtańszych lokali.",
     ].join(" "),
     inputSchema: {
