@@ -55,9 +55,19 @@ function blad(e: unknown): Wynik {
   return { content: [{ type: "text", text: tekst }], isError: true };
 }
 
+/**
+ * Wynik narzędzia musi być obiektem (structuredContent). Backend, który odda `null`, tablicę albo liczbę,
+ * dawał dotąd błąd protokołu zamiast zwykłego isError (audyt 06.12.2026, FZ-18).
+ */
+function zwyklyObiekt(d: unknown): d is Record<string, unknown> {
+  return typeof d === "object" && d !== null && !Array.isArray(d);
+}
+
 async function wywolaj(env: Env, ctx: ExecutionContext | undefined, sciezka: string, p: Parametry): Promise<Wynik> {
   try {
-    return wynik(await pobierz(env, sciezka, p, ctx));
+    const dane = await pobierz(env, sciezka, p, ctx);
+    if (!zwyklyObiekt(dane)) throw new ApiError(502, "Unexpected response from cityon.pl. Nieoczekiwana odpowiedź z cityon.pl.");
+    return wynik(dane);
   } catch (e) {
     return blad(e);
   }
@@ -100,17 +110,12 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
       "telefon (gdy właściciel go udostępnia) i link. Przyjmuje id, slug albo link cityon.pl/miejsce/...",
     ].join(" "),
     inputSchema: {
-      id_or_slug: z.string().min(3).max(200)
+      // trim przed walidacją, bez samych kropek (audyt 06.12.2026, FZ-08): „ ..” dawało ścieżkę `/api/public/mcp/`.
+      id_or_slug: z.string().trim().min(3).max(200).refine(s => !/^[.\s]+$/.test(s), "Invalid id or slug.")
         .describe("Business id (UUID), slug or cityon.pl link. Id, slug albo link do wizytówki."),
     },
     annotations: TYLKO_ODCZYT,
-  }, async ({ id_or_slug }) => {
-    try {
-      return wynik(await pobierz(env, "firma/" + encodeURIComponent(id_or_slug.trim()), {}, ctx));
-    } catch (e) {
-      return blad(e);
-    }
-  });
+  }, async ({ id_or_slug }) => wywolaj(env, ctx, "firma/" + encodeURIComponent(id_or_slug.trim()), {}));
 
   rejestruj("list_categories", {
     title: "Business categories / Kategorie firm",
