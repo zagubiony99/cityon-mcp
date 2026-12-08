@@ -5,15 +5,16 @@
 Remote MCP server for [cityon.pl](https://cityon.pl): real estate listings and local businesses in Poland.
 Read-only, no login. Endpoint: `https://cityon.pl/mcp` (Streamable HTTP). Registry name: `pl.cityon/mcp`.
 
-- About 70,000 property listings from real estate agencies across Poland (apartments, houses, plots,
+- Over 100,000 property listings from real estate agencies across Poland (apartments, houses, plots,
   commercial premises, warehouses, garages, rooms; sale and rent), new-build units from statutory developer
   price lists and transaction prices from notarial deeds.
+- Apartment valuation: price range from similar listings, district and city medians, transaction prices.
 - About 954,000 businesses and places with opening hours, addresses and categories.
 
 Add it to Claude Code: `claude mcp add --transport http cityon https://cityon.pl/mcp`
 
 Tools: `search_properties`, `get_property`, `get_property_stats`, `list_investments`, `get_investment`,
-`get_apartment_prices`, `search_businesses`, `get_business`, `list_categories`, `nearby`.
+`get_apartment_prices`, `estimate_apartment_value`, `search_businesses`, `get_business`, `list_categories`, `nearby`.
 
 The rest of this file is in Polish.
 
@@ -22,9 +23,9 @@ The rest of this file is in Polish.
 Serwer MCP cityon.pl. Daje asystentom AI (Claude, ChatGPT, Perplexity, Le Chat i innym klientom MCP)
 dostęp do katalogu firm i nieruchomości z cityon.pl. Tylko odczyt, bez logowania.
 
-Nieruchomości: ok. 70 tys. ofert od biur nieruchomości z całej Polski (mieszkania, domy, działki, lokale użytkowe,
+Nieruchomości: ponad 100 tys. ofert od biur nieruchomości z całej Polski (mieszkania, domy, działki, lokale użytkowe,
 hale, garaże, pokoje; sprzedaż i wynajem), aktualizowane codziennie, do tego lokale
-z ustawowych wykazów cen deweloperów i ceny transakcyjne z aktów notarialnych.
+z ustawowych wykazów cen deweloperów, ceny transakcyjne z aktów notarialnych i wycena mieszkania.
 
 * Transport: Streamable HTTP, adres `/mcp` (bez sesji).
 * Hosting: Cloudflare Workers, darmowy plan.
@@ -46,6 +47,7 @@ z ustawowych wykazów cen deweloperów i ceny transakcyjne z aktów notarialnych
 | `list_investments` | inwestycje deweloperskie w mieście |
 | `get_investment` | jedna inwestycja z 10 najtańszymi lokalami |
 | `get_apartment_prices` | ceny transakcyjne z aktów notarialnych (Rejestr Cen Nieruchomości) |
+| `estimate_apartment_value` | orientacyjna wycena mieszkania (metraż, pokoje, dzielnica, piętro, rok, rynek): widełki z podobnych ofert, mediany dzielnicy i miasta, ceny transakcyjne, podobne oferty i link do /wycena-mieszkania |
 
 Każdy wynik zawiera kanoniczny link do cityon.pl (pole `url`).
 

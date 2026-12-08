@@ -31,7 +31,7 @@
           "category": {
             "type": "string",
             "maxLength": 100,
-            "description": "Category slug from list_categories, e.g. \"pizzerie\". Slug kategorii z list_categories."
+            "description": "Category slug, e.g. \"pizzerie\". Slug kategorii, np. \"pizzerie\"."
           },
           "limit": {
             "type": "integer",
@@ -51,7 +51,8 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false
+        "openWorldHint": false,
+        "title": "Search businesses in Poland / Szukaj firm"
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -60,7 +61,7 @@
     {
       "name": "get_business",
       "title": "Business details / Szczegóły firmy",
-      "description": "Full details of one business: categories, address, coordinates, opening hours for each weekday, website and social links, rating from cityon.pl reviews, phone number when the owner allows it, cityon.pl link. Pass the id or slug from search_businesses, or a cityon.pl/miejsce/... link. Pełne dane jednej firmy: kategorie, adres, współrzędne, godziny na każdy dzień, strona www, ocena, telefon (gdy właściciel go udostępnia) i link. Podaj id albo slug z search_businesses lub link cityon.pl/miejsce/...",
+      "description": "Full details of one business: categories, address, coordinates, opening hours for each weekday, website and social links, rating from cityon.pl reviews, phone number when the owner allows it, cityon.pl link. Accepts a business id, slug or cityon.pl/miejsce/... link. Pełne dane jednej firmy: kategorie, adres, współrzędne, godziny na każdy dzień, strona www, ocena, telefon (gdy właściciel go udostępnia) i link. Przyjmuje id, slug albo link cityon.pl/miejsce/...",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -81,7 +82,8 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false
+        "openWorldHint": false,
+        "title": "Business details / Szczegóły firmy"
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -90,7 +92,7 @@
     {
       "name": "list_categories",
       "title": "Business categories / Kategorie firm",
-      "description": "List business categories with the number of businesses: in a given city, or the largest ones in Poland. Each category has a slug for search_businesses and nearby, and a cityon.pl link to the category page. Lista kategorii firm z liczbą firm: w danym mieście albo największe w Polsce. Każda kategoria ma slug do search_businesses i nearby oraz link do strony kategorii na cityon.pl.",
+      "description": "List business categories with the number of businesses: in a given city, or the largest ones in Poland. Each category has a slug and a cityon.pl link to the category page. Lista kategorii firm z liczbą firm: w danym mieście albo największe w Polsce. Każda kategoria ma slug i link do strony kategorii na cityon.pl.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -115,7 +117,8 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false
+        "openWorldHint": false,
+        "title": "Business categories / Kategorie firm"
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -143,7 +146,7 @@
           "category": {
             "type": "string",
             "maxLength": 100,
-            "description": "Category slug from list_categories. Slug kategorii z list_categories."
+            "description": "Category slug, e.g. \"apteki\". Slug kategorii, np. \"apteki\"."
           },
           "radius_km": {
             "type": "number",
@@ -171,7 +174,8 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false
+        "openWorldHint": false,
+        "title": "Businesses nearby / Firmy w pobliżu"
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -180,7 +184,7 @@
     {
       "name": "search_properties",
       "title": "Real estate for sale or rent in Poland / Nieruchomości na sprzedaż i wynajem",
-      "description": "Search real estate listings in a Polish city or around it: apartments, houses, plots (building, agricultural and other land), commercial premises (shops, offices, services), warehouses, garages and rooms, for sale or for rent. cityon.pl has about 70,000 listings from real estate agencies across Poland, updated daily, plus new-build apartments and houses from statutory developer price lists. Filter by property type, transaction, market, price range, area, price per m2, plot type and radius around the city (e.g. \"building plot near Kraków up to 300,000 PLN\" or \"commercial premises for rent in Kielce\"). Results are sorted cheapest first; each has type, transaction, market, price (monthly rent for rentals), price per m2, area, address, plot type for land, developer and price list date for new builds, and a cityon.pl link. Szukaj ofert nieruchomości w mieście lub w okolicy: mieszkania, domy, działki, lokale użytkowe, hale, garaże i pokoje, na sprzedaż albo wynajem. Ok. 70 tys. ofert od biur nieruchomości z całej Polski, aktualizowanych codziennie, oraz nowe mieszkania z wykazów cen deweloperów. Filtry: rodzaj, transakcja, rynek, cena, metraż, cena za m2, rodzaj działki i promień wokół miasta. Przy wynajmie cena to czynsz miesięczny.",
+      "description": "Search real estate listings in a Polish city or around it: apartments, houses, plots (building, agricultural and other land), commercial premises (shops, offices, services), warehouses, garages and rooms, for sale or for rent. cityon.pl has over 100,000 listings from real estate agencies across Poland, updated daily, plus new-build apartments and houses from statutory developer price lists. Filter by property type, transaction, market, price range, area, price per m2, plot type and radius around the city (e.g. \"building plot near Kraków up to 300,000 PLN\" or \"commercial premises for rent in Kielce\"). Results are sorted cheapest first; each has type, transaction, market, price (monthly rent for rentals), price per m2, area, address, plot type for land, developer and price list date for new builds, and a cityon.pl link. Szukaj ofert nieruchomości w mieście lub w okolicy: mieszkania, domy, działki, lokale użytkowe, hale, garaże i pokoje, na sprzedaż albo wynajem. Ponad 100 tys. ofert od biur nieruchomości z całej Polski, aktualizowanych codziennie, oraz nowe mieszkania z wykazów cen deweloperów. Filtry: rodzaj, transakcja, rynek, cena, metraż, cena za m2, rodzaj działki i promień wokół miasta. Przy wynajmie cena to czynsz miesięczny.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -285,7 +289,8 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false
+        "openWorldHint": false,
+        "title": "Real estate for sale or rent in Poland / Nieruchomości na sprzedaż i wynajem"
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -294,7 +299,7 @@
     {
       "name": "get_property",
       "title": "Property details / Szczegóły nieruchomości",
-      "description": "Details of one property: apartment, house, plot, commercial premises or other listing, or a new-build unit. Price, price per m2, area, floor and build year for listings, price history for new builds, investment and developer, price list date, cityon.pl link. Pass the id from search_properties or a cityon.pl/ogloszenie/... or cityon.pl/mieszkanie/... link. Szczegóły jednej oferty (mieszkanie, dom, działka, lokal) albo lokalu z wykazu dewelopera, z historią ceny dla nowych mieszkań. Podaj id albo link.",
+      "description": "Details of one property: apartment, house, plot, commercial premises or other listing, or a new-build unit. Price, price per m2, area, floor and build year for listings, price history for new builds, investment and developer, price list date, cityon.pl link. Accepts a listing id or a cityon.pl/ogloszenie/... or cityon.pl/mieszkanie/... link. Szczegóły jednej oferty (mieszkanie, dom, działka, lokal) albo lokalu z wykazu dewelopera, z historią ceny dla nowych mieszkań. Podaj id albo link.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -315,7 +320,8 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false
+        "openWorldHint": false,
+        "title": "Property details / Szczegóły nieruchomości"
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -342,7 +348,8 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false
+        "openWorldHint": false,
+        "title": "Real estate offer counts / Liczba ofert nieruchomości"
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -379,7 +386,8 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false
+        "openWorldHint": false,
+        "title": "New-build investments in a city / Inwestycje deweloperskie w mieście"
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -388,7 +396,7 @@
     {
       "name": "get_investment",
       "title": "Investment details / Szczegóły inwestycji",
-      "description": "Details of one new-build investment: developer, address, prices, areas, rooms, units available, completion date, website, cityon.pl link and the 10 cheapest available units. Pass the investment link or id from list_investments, search_properties or get_property. Szczegóły inwestycji: deweloper, adres, ceny, metraże, wolne lokale, termin, link i 10 najtańszych lokali.",
+      "description": "Details of one new-build investment: developer, address, prices, areas, rooms, units available, completion date, website, cityon.pl link and the 10 cheapest available units. Accepts an investment id or cityon.pl/inwestycja/... link. Szczegóły inwestycji: deweloper, adres, ceny, metraże, wolne lokale, termin, link i 10 najtańszych lokali.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -409,7 +417,8 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false
+        "openWorldHint": false,
+        "title": "Investment details / Szczegóły inwestycji"
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -439,12 +448,85 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false
+        "openWorldHint": false,
+        "title": "Apartment transaction prices / Ceny transakcyjne mieszkań"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "estimate_apartment_value",
+      "title": "Apartment valuation / Wycena mieszkania",
+      "description": "Estimate what an apartment in a Polish city is worth, e.g. \"how much is a 50 m2 2-room flat in Dębniki, Kraków worth\". Compares it with similar apartments for sale on cityon.pl (area, rooms, district, floor, build year, market) and returns the price range in PLN (wynik.cena: od = low, srodek = middle, do = high), price per m2 quartiles (wynik.zaM2), the sample size and the area used, median asking price per m2 in the district and city (porownanie), real transaction prices from notarial deeds for the city (transakcyjne, RCN), up to 8 similar listings with links (podobne), the data date (stanNa) and a cityon.pl link to the valuation page. This is an indicative estimate from asking prices, not a certified appraisal; say so to the user. Orientacyjna wycena mieszkania w mieście z podobnych ofert na sprzedaż w cityon.pl: widełki ceny, zł/m2, mediana dzielnicy i miasta, ceny transakcyjne z aktów notarialnych, podobne oferty i link do strony wyceny. To nie jest operat rzeczoznawcy.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "description": "City or town in Poland, e.g. \"Kraków\" or \"krakow\". Miasto lub miejscowość, np. \"Kraków\"."
+          },
+          "area_m2": {
+            "type": "number",
+            "minimum": 12,
+            "maximum": 250,
+            "description": "Apartment area in m2, 12 to 250. Metraż w m2."
+          },
+          "rooms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Number of rooms, 1 to 10. Liczba pokoi."
+          },
+          "district": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "description": "District name, e.g. \"Dębniki\". If unknown, the whole city is used. Dzielnica, np. \"Dębniki\"."
+          },
+          "floor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "Floor, 0 = ground floor. Piętro, 0 to parter."
+          },
+          "build_year": {
+            "type": "integer",
+            "minimum": 1800,
+            "maximum": 2100,
+            "description": "Year the building was built. Rok budowy."
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "all",
+              "primary",
+              "secondary"
+            ],
+            "default": "all",
+            "description": "primary = new build from a developer, secondary = resale. Rynek pierwotny lub wtórny."
+          }
+        },
+        "required": [
+          "city",
+          "area_m2"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "title": "Apartment valuation / Wycena mieszkania"
       },
       "execution": {
         "taskSupport": "forbidden"
       }
     }
   ],
-  "version": "0.4.0"
+  "version": "0.5.0"
 }

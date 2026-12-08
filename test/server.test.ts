@@ -22,10 +22,10 @@ async function klient() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("narzędzia", () => {
-  it("rejestruje 10 narzędzi, wszystkie tylko do odczytu, z opisem EN i PL", async () => {
+  it("rejestruje 11 narzędzi, wszystkie tylko do odczytu, z opisem EN i PL", async () => {
     const { tools } = await (await klient()).listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
-      "get_apartment_prices", "get_business", "get_investment", "get_property", "get_property_stats", "list_categories",
+      "estimate_apartment_value", "get_apartment_prices", "get_business", "get_investment", "get_property", "get_property_stats", "list_categories",
       "list_investments", "nearby", "search_businesses", "search_properties",
     ]);
     for (const t of tools) {
@@ -139,6 +139,41 @@ describe("narzędzia", () => {
     url = new URL((fetchMock.mock.calls[1] as any)[0]);
     expect(url.searchParams.get("miasto")).toBe("Kielce");
   });
+
+  it("estimate_apartment_value mapuje parametry na wycenę w backendzie i oddaje link", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+      wynik: { cena: { od: 687000, srodek: 754000, do: 854000 } },
+      url: "https://cityon.pl/krakow/wycena-mieszkania?metraz=50&pokoje=2&dzielnica=debniki",
+    })));
+    vi.stubGlobal("fetch", fetchMock);
+    const c = await klient();
+    const r: any = await c.callTool({ name: "estimate_apartment_value", arguments: {
+      city: "Kraków", area_m2: 50, rooms: 2, district: "Dębniki", market: "secondary" } });
+    let url = new URL((fetchMock.mock.calls[0] as any)[0]);
+    expect(url.pathname).toBe("/api/public/mcp/nieruchomosci/wycena");
+    expect(url.searchParams.get("miasto")).toBe("Kraków");
+    expect(url.searchParams.get("metraz")).toBe("50");
+    expect(url.searchParams.get("pokoje")).toBe("2");
+    expect(url.searchParams.get("dzielnica")).toBe("Dębniki");
+    expect(url.searchParams.get("rynek")).toBe("secondary");
+    expect(url.searchParams.has("pietro")).toBe(false);
+    expect(r.isError).toBeFalsy();
+    expect(r.structuredContent.url).toContain("/wycena-mieszkania");
+
+    // Domyślny rynek „all” nie idzie do backendu.
+    await c.callTool({ name: "estimate_apartment_value", arguments: { city: "Kielce", area_m2: 38.5 } });
+    url = new URL((fetchMock.mock.calls[1] as any)[0]);
+    expect(url.searchParams.has("rynek")).toBe(false);
+    expect(url.searchParams.get("metraz")).toBe("38.5");
+  });
+
+  it("estimate_apartment_value odrzuca metraż spoza 12 do 250 m2 bez wołania backendu", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const r: any = await (await klient()).callTool({ name: "estimate_apartment_value", arguments: { city: "Kraków", area_m2: 900 } });
+    expect(r.isError).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
 
 describe("pomocnicze", () => {
@@ -173,7 +208,7 @@ describe("pomocnicze", () => {
     }), env, ctx);
     expect(odp.status).toBe(200);
     const d: any = await odp.json();
-    expect(d.result.tools).toHaveLength(10);
+    expect(d.result.tools).toHaveLength(11);
   });
 
   it("adres klienta z X-Real-IP tylko przy zgodnym sekrecie proxy", () => {

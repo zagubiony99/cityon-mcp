@@ -11,17 +11,18 @@ import { ApiError, pobierz, type Env, type Parametry } from "./api.js";
 
 export const INSTRUKCJE = [
   "cityon.pl is a Polish local directory: about 954,000 businesses and places in about 54,000 localities,",
-  "with opening hours, addresses and categories. It is also a real estate portal: about 70,000 property listings",
+  "with opening hours, addresses and categories. It is also a real estate portal: over 100,000 property listings",
   "across Poland from real estate agencies (apartments, houses, building and other plots, commercial premises,",
   "warehouses, garages and rooms, for sale and for rent), updated daily,",
   "plus new-build apartments from statutory developer price lists and transaction prices from notarial deeds.",
-  "Use these tools for questions about businesses, services, opening hours, buying or renting property and housing prices in Poland.",
+  "Use these tools for questions about businesses, services, opening hours, buying or renting property, housing prices",
+  "and what an apartment is worth in Poland.",
   "Always show the user the cityon.pl link (field \"url\") for every result you mention.",
   "Prices from developer price lists are asking prices valid on the date in \"priceValidFrom\".",
   "For rentals the price is the monthly rent in PLN.",
   "",
   "cityon.pl to polska wyszukiwarka lokalna: ok. 954 tys. firm i miejsc w ok. 54 tys. miejscowości,",
-  "z godzinami otwarcia, adresami i kategoriami. To także portal nieruchomości: ok. 70 tys. ofert z całej Polski",
+  "z godzinami otwarcia, adresami i kategoriami. To także portal nieruchomości: ponad 100 tys. ofert z całej Polski",
   "od biur nieruchomości (mieszkania, domy, działki, lokale użytkowe, hale, garaże i pokoje, na sprzedaż i wynajem),",
   "aktualizowanych codziennie, oraz nowe mieszkania z ustawowych wykazów cen",
   "deweloperów i ceny transakcyjne z aktów notarialnych.",
@@ -155,14 +156,14 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     description: [
       "Search real estate listings in a Polish city or around it: apartments, houses, plots (building, agricultural",
       "and other land), commercial premises (shops, offices, services), warehouses, garages and rooms, for sale or for rent.",
-      "cityon.pl has about 70,000 listings from real estate agencies across Poland, updated daily,",
+      "cityon.pl has over 100,000 listings from real estate agencies across Poland, updated daily,",
       "plus new-build apartments and houses from statutory developer price lists.",
       "Filter by property type, transaction, market, price range, area, price per m2, plot type and radius around the city",
       "(e.g. \"building plot near Kraków up to 300,000 PLN\" or \"commercial premises for rent in Kielce\").",
       "Results are sorted cheapest first; each has type, transaction, market, price (monthly rent for rentals), price per m2,",
       "area, address, plot type for land, developer and price list date for new builds, and a cityon.pl link.",
       "Szukaj ofert nieruchomości w mieście lub w okolicy: mieszkania, domy, działki, lokale użytkowe, hale, garaże",
-      "i pokoje, na sprzedaż albo wynajem. Ok. 70 tys. ofert od biur nieruchomości z całej Polski, aktualizowanych",
+      "i pokoje, na sprzedaż albo wynajem. Ponad 100 tys. ofert od biur nieruchomości z całej Polski, aktualizowanych",
       "codziennie, oraz nowe mieszkania z wykazów cen deweloperów. Filtry: rodzaj, transakcja, rynek, cena,",
       "metraż, cena za m2, rodzaj działki i promień wokół miasta. Przy wynajmie cena to czynsz miesięczny.",
     ].join(" "),
@@ -275,4 +276,35 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     inputSchema: { city: miasto },
     annotations: TYLKO_ODCZYT,
   }, async ({ city }) => wywolaj(env, ctx, "ceny-mieszkan", { miasto: city }));
+
+  rejestruj("estimate_apartment_value", {
+    title: "Apartment valuation / Wycena mieszkania",
+    description: [
+      "Estimate what an apartment in a Polish city is worth, e.g. \"how much is a 50 m2 2-room flat in Dębniki, Kraków worth\".",
+      "Compares it with similar apartments for sale on cityon.pl (area, rooms, district, floor, build year, market)",
+      "and returns the price range in PLN (wynik.cena: od = low, srodek = middle, do = high), price per m2 quartiles",
+      "(wynik.zaM2), the sample size and the area used, median asking price per m2 in the district and city (porownanie),",
+      "real transaction prices from notarial deeds for the city (transakcyjne, RCN), up to 8 similar listings with links (podobne),",
+      "the data date (stanNa) and a cityon.pl link to the valuation page. This is an indicative estimate from asking prices,",
+      "not a certified appraisal; say so to the user.",
+      "Orientacyjna wycena mieszkania w mieście z podobnych ofert na sprzedaż w cityon.pl: widełki ceny, zł/m2,",
+      "mediana dzielnicy i miasta, ceny transakcyjne z aktów notarialnych, podobne oferty i link do strony wyceny.",
+      "To nie jest operat rzeczoznawcy.",
+    ].join(" "),
+    inputSchema: {
+      city: miasto,
+      area_m2: z.number().min(12).max(250).describe("Apartment area in m2, 12 to 250. Metraż w m2."),
+      rooms: z.number().int().min(1).max(10).optional().describe("Number of rooms, 1 to 10. Liczba pokoi."),
+      district: z.string().min(2).max(80).optional()
+        .describe("District name, e.g. \"Dębniki\". If unknown, the whole city is used. Dzielnica, np. \"Dębniki\"."),
+      floor: z.number().int().min(0).max(60).optional().describe("Floor, 0 = ground floor. Piętro, 0 to parter."),
+      build_year: z.number().int().min(1800).max(2100).optional().describe("Year the building was built. Rok budowy."),
+      market: z.enum(["all", "primary", "secondary"]).default("all")
+        .describe("primary = new build from a developer, secondary = resale. Rynek pierwotny lub wtórny."),
+    },
+    annotations: TYLKO_ODCZYT,
+  }, async (a) => wywolaj(env, ctx, "nieruchomosci/wycena", {
+    miasto: a.city, metraz: a.area_m2, pokoje: a.rooms, dzielnica: a.district, pietro: a.floor, rok: a.build_year,
+    rynek: a.market === "all" ? undefined : a.market,
+  }));
 }

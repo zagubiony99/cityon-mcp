@@ -32,6 +32,12 @@ const trasy = {
   "/nieruchomosci/szukaj": () => ({ city: miasto, primaryMarket: { medianPricePerM2: 15200 }, results: [lokal] }),
   "/nieruchomosci/lokal": (q) => q.get("id") ? { ...lokal, previousPrice: 540000 } : [404, { error: "Nie ma takiego lokalu." }],
   "/nieruchomosci/inwestycje": () => ({ city: miasto, results: [{ name: "Osiedle Testowe", developer: "Deweloper Test", unitsAvailable: 120, url: lokal.investmentUrl }] }),
+  "/nieruchomosci/wycena": (q) => Number(q.get("metraz")) >= 12 ? {
+    stanNa: "2026-12-08", miasto: { slug: "krakow", nazwa: "Kraków", ofert: 3999 },
+    wynik: { obszar: { nazwa: "Dębniki", poziom: "DZIELNICA" }, zaM2: { p25: 13747, mediana: 15076, p75: 17081 },
+      cena: { od: 687000, srodek: 754000, do: 854000 }, proba: 45, uwzglednione: ["metraż 40–63 m²"], pominiete: [] },
+    podobne: [], city: miasto, url: `${BAZA}/krakow/wycena-mieszkania?metraz=${q.get("metraz")}`,
+  } : [400, { error: "Podaj metraż od 12 do 250 m²." }],
   "/nieruchomosci/inwestycja": () => ({ name: "Osiedle Testowe", developer: "Deweloper Test", cheapestUnits: [lokal], url: lokal.investmentUrl }),
 };
 
