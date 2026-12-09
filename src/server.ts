@@ -93,7 +93,7 @@ export function stronaDlaLudzi(adres: string): string {
 <style>body{font:16px/1.55 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#0f172a;background:#fff}
 code{background:#f1f5f9;padding:2px 6px;border-radius:6px;word-break:break-all}h1{font-size:1.5rem}li{margin:.4rem 0}a{color:#2563eb}</style></head><body>
 <h1>Serwer MCP cityon.pl</h1>
-<p>Ten adres jest dla asystentów AI, nie dla przeglądarki. Daje im dostęp do firm, godzin otwarcia, ponad 100 tys. ofert
+<p>Ten adres jest dla asystentów AI, nie dla przeglądarki. Daje im dostęp do firm, godzin otwarcia, ok. 150 tys. ofert
 nieruchomości (mieszkania, domy, działki, lokale, na sprzedaż i wynajem), cen mieszkań i wyceny mieszkania z <a href="https://cityon.pl">cityon.pl</a>.
 Tylko odczyt, bez logowania.</p>
 <p>Adres serwera: <code>${adres}</code></p>
@@ -115,9 +115,9 @@ export const handler = {
     if (url.pathname === "/" || url.pathname === "") {
       return json({
         name: "cityon.pl MCP server",
-        description: "Real estate in Poland: over 100,000 property listings (for sale and rent, "
+        description: "Real estate in Poland: about 150,000 property listings (for sale and rent, "
           + "updated daily), apartment valuation and local businesses, for AI assistants. "
-          + "Firmy, ponad 100 tys. ofert nieruchomości i wycena mieszkania z cityon.pl dla asystentów AI.",
+          + "Firmy, ok. 150 tys. ofert nieruchomości i wycena mieszkania z cityon.pl dla asystentów AI.",
         mcp: env.PUBLIC_MCP_URL || `${url.origin}/mcp`,
         transport: "streamable-http",
         version: WERSJA,

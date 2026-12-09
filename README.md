@@ -5,7 +5,7 @@
 Remote MCP server for [cityon.pl](https://cityon.pl): real estate listings and local businesses in Poland.
 Read-only, no login. Endpoint: `https://cityon.pl/mcp` (Streamable HTTP). Registry name: `pl.cityon/mcp`.
 
-- Over 100,000 property listings from real estate agencies across Poland (apartments, houses, plots,
+- About 150,000 property listings from real estate agencies across Poland (apartments, houses, plots,
   commercial premises, warehouses, garages, rooms; sale and rent), new-build units from statutory developer
   price lists and transaction prices from notarial deeds.
 - Apartment valuation: price range from similar listings, district and city medians, transaction prices.
@@ -23,7 +23,7 @@ The rest of this file is in Polish.
 Serwer MCP cityon.pl. Daje asystentom AI (Claude, ChatGPT, Perplexity, Le Chat i innym klientom MCP)
 dostęp do katalogu firm i nieruchomości z cityon.pl. Tylko odczyt, bez logowania.
 
-Nieruchomości: ponad 100 tys. ofert od biur nieruchomości z całej Polski (mieszkania, domy, działki, lokale użytkowe,
+Nieruchomości: ok. 150 tys. ofert od biur nieruchomości z całej Polski (mieszkania, domy, działki, lokale użytkowe,
 hale, garaże, pokoje; sprzedaż i wynajem), aktualizowane codziennie, do tego lokale
 z ustawowych wykazów cen deweloperów, ceny transakcyjne z aktów notarialnych i wycena mieszkania.
 

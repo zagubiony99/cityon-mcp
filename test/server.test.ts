@@ -79,6 +79,20 @@ describe("narzędzia", () => {
     expect(url.searchParams.has("transakcja")).toBe(false);
     expect(url.searchParams.has("promienKm")).toBe(false);
     expect(url.searchParams.get("typ")).toBe("apartment");
+    // Domyślna kolejność (najświeższe) też nie idzie; od najtańszej tylko na wyraźną prośbę.
+    expect(url.searchParams.has("sort")).toBe(false);
+  });
+
+  it("search_properties: sort=price idzie do backendu, opis mówi o ostrzeżeniach i ok. 150 tys. ofert", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ results: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+    const c = await klient();
+    await c.callTool({ name: "search_properties", arguments: { city: "Kraków", sort: "price" } });
+    expect(new URL((fetchMock.mock.calls[0] as any)[0]).searchParams.get("sort")).toBe("price");
+    const opis = (await c.listTools()).tools.find(t => t.name === "search_properties")!.description!;
+    expect(opis).toContain("warning");
+    expect(opis).toContain("about 150,000");
+    expect(opis).not.toContain("sorted cheapest first");
   });
 
   it("search_properties: działka budowlana pod miastem i lokal na wynajem", async () => {

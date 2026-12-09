@@ -11,7 +11,7 @@ import { ApiError, pobierz, type Env, type Parametry } from "./api.js";
 
 export const INSTRUKCJE = [
   "cityon.pl is a Polish local directory: about 954,000 businesses and places in about 54,000 localities,",
-  "with opening hours, addresses and categories. It is also a real estate portal: over 100,000 property listings",
+  "with opening hours, addresses and categories. It is also a real estate portal: about 150,000 property listings",
   "across Poland from real estate agencies (apartments, houses, building and other plots, commercial premises,",
   "warehouses, garages and rooms, for sale and for rent), updated daily,",
   "plus new-build apartments from statutory developer price lists and transaction prices from notarial deeds.",
@@ -22,7 +22,7 @@ export const INSTRUKCJE = [
   "For rentals the price is the monthly rent in PLN.",
   "",
   "cityon.pl to polska wyszukiwarka lokalna: ok. 954 tys. firm i miejsc w ok. 54 tys. miejscowości,",
-  "z godzinami otwarcia, adresami i kategoriami. To także portal nieruchomości: ponad 100 tys. ofert z całej Polski",
+  "z godzinami otwarcia, adresami i kategoriami. To także portal nieruchomości: ok. 150 tys. ofert z całej Polski",
   "od biur nieruchomości (mieszkania, domy, działki, lokale użytkowe, hale, garaże i pokoje, na sprzedaż i wynajem),",
   "aktualizowanych codziennie, oraz nowe mieszkania z ustawowych wykazów cen",
   "deweloperów i ceny transakcyjne z aktów notarialnych.",
@@ -156,16 +156,21 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     description: [
       "Search real estate listings in a Polish city or around it: apartments, houses, plots (building, agricultural",
       "and other land), commercial premises (shops, offices, services), warehouses, garages and rooms, for sale or for rent.",
-      "cityon.pl has over 100,000 listings from real estate agencies across Poland, updated daily,",
+      "cityon.pl has about 150,000 listings from real estate agencies across Poland, updated daily,",
       "plus new-build apartments and houses from statutory developer price lists.",
       "Filter by property type, transaction, market, price range, area, price per m2, plot type and radius around the city",
       "(e.g. \"building plot near Kraków up to 300,000 PLN\" or \"commercial premises for rent in Kielce\").",
-      "Results are sorted cheapest first; each has type, transaction, market, price (monthly rent for rentals), price per m2,",
+      "By default the most recently confirmed listings come first; sort=price lists the cheapest first and is only",
+      "for when the user asks for the cheapest. Listings priced far below similar ones nearby carry a \"warning\" field",
+      "and come last: do not present them as bargains, pass the warning on.",
+      "Each result has type, transaction, market, price (monthly rent for rentals), price per m2,",
       "area, address, plot type for land, developer and price list date for new builds, and a cityon.pl link.",
       "Szukaj ofert nieruchomości w mieście lub w okolicy: mieszkania, domy, działki, lokale użytkowe, hale, garaże",
-      "i pokoje, na sprzedaż albo wynajem. Ponad 100 tys. ofert od biur nieruchomości z całej Polski, aktualizowanych",
+      "i pokoje, na sprzedaż albo wynajem. Ok. 150 tys. ofert od biur nieruchomości z całej Polski, aktualizowanych",
       "codziennie, oraz nowe mieszkania z wykazów cen deweloperów. Filtry: rodzaj, transakcja, rynek, cena,",
       "metraż, cena za m2, rodzaj działki i promień wokół miasta. Przy wynajmie cena to czynsz miesięczny.",
+      "Domyślnie najpierw najświeższe oferty; od najtańszej (sort=price) tylko na wyraźną prośbę.",
+      "Oferty z polem warning mają cenę dużo niższą niż podobne i stoją na końcu.",
     ].join(" "),
     inputSchema: {
       city: miasto,
@@ -188,6 +193,9 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
       min_area_m2: z.number().positive().optional().describe("Min area in m2. Metraż min."),
       max_area_m2: z.number().positive().optional().describe("Max area in m2. Metraż maks."),
       max_price_per_m2: z.number().int().positive().optional().describe("Max price per m2 in PLN. Cena maks. za m2."),
+      sort: z.enum(["relevance", "price"]).default("relevance")
+        .describe("relevance = most recently confirmed listings first (default); price = cheapest first, only when the "
+          + "user asks for the cheapest. Kolejność: najświeższe albo od najtańszej (tylko na wyraźną prośbę)."),
       limit: limit(10),
     },
     annotations: TYLKO_ODCZYT,
@@ -198,6 +206,8 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
       transakcja: a.transaction === "rent" ? "rent" : undefined,
       rodzajDzialki: a.plot_type, promienKm: a.radius_km || undefined, cenaMin: a.min_price,
       cenaMax: a.max_price, metrazMin: a.min_area_m2, metrazMax: a.max_area_m2, cenaM2Max: a.max_price_per_m2, limit: a.limit,
+      // Domyślnej kolejności nie wysyłamy: backend i tak ją przyjmuje, a starszy (sprzed 09.12.2026) parametru nie zna.
+      sort: a.sort === "price" ? "price" : undefined,
     });
     // Stary backend pomija parametr transakcji i oddałby oferty sprzedaży jako wynajem. Nowy zawsze podaje „transaction”.
     const wyniki = (w.structuredContent?.results ?? []) as Record<string, unknown>[];

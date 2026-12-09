@@ -184,7 +184,7 @@
     {
       "name": "search_properties",
       "title": "Real estate for sale or rent in Poland / Nieruchomości na sprzedaż i wynajem",
-      "description": "Search real estate listings in a Polish city or around it: apartments, houses, plots (building, agricultural and other land), commercial premises (shops, offices, services), warehouses, garages and rooms, for sale or for rent. cityon.pl has over 100,000 listings from real estate agencies across Poland, updated daily, plus new-build apartments and houses from statutory developer price lists. Filter by property type, transaction, market, price range, area, price per m2, plot type and radius around the city (e.g. \"building plot near Kraków up to 300,000 PLN\" or \"commercial premises for rent in Kielce\"). Results are sorted cheapest first; each has type, transaction, market, price (monthly rent for rentals), price per m2, area, address, plot type for land, developer and price list date for new builds, and a cityon.pl link. Szukaj ofert nieruchomości w mieście lub w okolicy: mieszkania, domy, działki, lokale użytkowe, hale, garaże i pokoje, na sprzedaż albo wynajem. Ponad 100 tys. ofert od biur nieruchomości z całej Polski, aktualizowanych codziennie, oraz nowe mieszkania z wykazów cen deweloperów. Filtry: rodzaj, transakcja, rynek, cena, metraż, cena za m2, rodzaj działki i promień wokół miasta. Przy wynajmie cena to czynsz miesięczny.",
+      "description": "Search real estate listings in a Polish city or around it: apartments, houses, plots (building, agricultural and other land), commercial premises (shops, offices, services), warehouses, garages and rooms, for sale or for rent. cityon.pl has about 150,000 listings from real estate agencies across Poland, updated daily, plus new-build apartments and houses from statutory developer price lists. Filter by property type, transaction, market, price range, area, price per m2, plot type and radius around the city (e.g. \"building plot near Kraków up to 300,000 PLN\" or \"commercial premises for rent in Kielce\"). By default the most recently confirmed listings come first; sort=price lists the cheapest first and is only for when the user asks for the cheapest. Listings priced far below similar ones nearby carry a \"warning\" field and come last: do not present them as bargains. Each result has type, transaction, market, price (monthly rent for rentals), price per m2, area, address, plot type for land, developer and price list date for new builds, and a cityon.pl link. Szukaj ofert nieruchomości w mieście lub w okolicy: mieszkania, domy, działki, lokale użytkowe, hale, garaże i pokoje, na sprzedaż albo wynajem. Ok. 150 tys. ofert od biur nieruchomości z całej Polski, aktualizowanych codziennie, oraz nowe mieszkania z wykazów cen deweloperów. Filtry: rodzaj, transakcja, rynek, cena, metraż, cena za m2, rodzaj działki i promień wokół miasta. Przy wynajmie cena to czynsz miesięczny. Domyślnie najpierw najświeższe oferty; od najtańszej tylko na wyraźną prośbę. Oferty z polem warning mają cenę dużo niższą niż podobne i stoją na końcu.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -270,6 +270,15 @@
             "type": "integer",
             "exclusiveMinimum": 0,
             "description": "Max price per m2 in PLN. Cena maks. za m2."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "price"
+            ],
+            "default": "relevance",
+            "description": "relevance = most recently confirmed listings first (default); price = cheapest first, only when the user asks for the cheapest. Kolejność: najświeższe albo od najtańszej (tylko na wyraźną prośbę)."
           },
           "limit": {
             "type": "integer",
