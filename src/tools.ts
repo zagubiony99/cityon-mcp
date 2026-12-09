@@ -15,8 +15,8 @@ export const INSTRUKCJE = [
   "across Poland from real estate agencies (apartments, houses, building and other plots, commercial premises,",
   "warehouses, garages and rooms, for sale and for rent), updated daily,",
   "plus new-build apartments from statutory developer price lists and transaction prices from notarial deeds.",
-  "Use these tools for questions about businesses, services, opening hours, buying or renting property, housing prices",
-  "and what an apartment is worth in Poland.",
+  "Use these tools for questions about businesses, services, opening hours, buying or renting property, housing prices,",
+  "rents and what an apartment is worth in Poland.",
   "Always show the user the cityon.pl link (field \"url\") for every result you mention.",
   "Prices from developer price lists are asking prices valid on the date in \"priceValidFrom\".",
   "For rentals the price is the monthly rent in PLN.",
@@ -280,12 +280,30 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
       "Real transaction prices of apartments in a Polish city from notarial deeds (official Price Register, RCN):",
       "median price per m2 for all, primary and secondary market, quartiles, median price and area,",
       "year over year change, districts, number of transactions and a cityon.pl link.",
+      "Also links to current apartments for sale on cityon.pl in the city and in each district (listingsUrl).",
       "Ceny transakcyjne mieszkań w mieście z aktów notarialnych (Rejestr Cen Nieruchomości): mediana zł/m2,",
-      "rynek pierwotny i wtórny, kwartyle, zmiana rok do roku, dzielnice i link do cityon.pl.",
+      "rynek pierwotny i wtórny, kwartyle, zmiana rok do roku, dzielnice i link do cityon.pl,",
+      "a także linki do ofert sprzedaży mieszkań w mieście i w dzielnicach (listingsUrl).",
     ].join(" "),
     inputSchema: { city: miasto },
     annotations: TYLKO_ODCZYT,
   }, async ({ city }) => wywolaj(env, ctx, "ceny-mieszkan", { miasto: city }));
+
+  rejestruj("get_rent_prices", {
+    title: "Apartment rent prices / Ceny najmu mieszkań",
+    description: [
+      "How much it costs to rent an apartment in a Polish city, e.g. \"how much is rent in Wrocław\" or",
+      "\"average rent for a studio in Kraków\": median monthly rent in PLN, the range where half of the listings fall",
+      "(p25Rent to p75Rent), median rent per m2 and area, number of listings, by rooms (studio, 2, 3, 4+),",
+      "by district (most expensive first), typical extra admin fee and deposit, change from the previous month,",
+      "the data date (asOf) and a cityon.pl link to the rent prices page, plus links to rental listings.",
+      "Computed from current rental listings on cityon.pl, each apartment counted once, outliers removed.",
+      "Ceny najmu mieszkań w mieście z ogłoszeń w cityon.pl: mediana czynszu, przedział, zł/m2, kawalerki i liczba pokoi,",
+      "dzielnice, opłaty i kaucja, stan na dzień i link do strony cen najmu.",
+    ].join(" "),
+    inputSchema: { city: miasto },
+    annotations: TYLKO_ODCZYT,
+  }, async ({ city }) => wywolaj(env, ctx, "nieruchomosci/ceny-najmu", { miasto: city }));
 
   rejestruj("estimate_apartment_value", {
     title: "Apartment valuation / Wycena mieszkania",

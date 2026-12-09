@@ -14,7 +14,8 @@ Read-only, no login. Endpoint: `https://cityon.pl/mcp` (Streamable HTTP). Regist
 Add it to Claude Code: `claude mcp add --transport http cityon https://cityon.pl/mcp`
 
 Tools: `search_properties`, `get_property`, `get_property_stats`, `list_investments`, `get_investment`,
-`get_apartment_prices`, `estimate_apartment_value`, `search_businesses`, `get_business`, `list_categories`, `nearby`.
+`get_apartment_prices`, `get_rent_prices`, `estimate_apartment_value`, `search_businesses`, `get_business`, `list_categories`,
+`nearby`.
 
 The rest of this file is in Polish.
 
@@ -46,7 +47,8 @@ z ustawowych wykazów cen deweloperów, ceny transakcyjne z aktów notarialnych 
 | `get_property_stats` | liczba ofert wg rodzaju i transakcji, w mieście albo w Polsce (z miastami o największej liczbie ofert) |
 | `list_investments` | inwestycje deweloperskie w mieście |
 | `get_investment` | jedna inwestycja z 10 najtańszymi lokalami |
-| `get_apartment_prices` | ceny transakcyjne z aktów notarialnych (Rejestr Cen Nieruchomości) |
+| `get_apartment_prices` | ceny transakcyjne z aktów notarialnych (Rejestr Cen Nieruchomości), linki do ofert sprzedaży w mieście i dzielnicach |
+| `get_rent_prices` | ceny najmu mieszkań z ogłoszeń: mediana czynszu, przedział, zł/m², pokoje, dzielnice, opłaty i kaucja, stan na, link do /{miasto}/ceny-najmu |
 | `estimate_apartment_value` | orientacyjna wycena mieszkania (metraż, pokoje, dzielnica, piętro, rok, rynek): widełki z podobnych ofert, mediany dzielnicy i miasta, ceny transakcyjne, podobne oferty i link do /wycena-mieszkania |
 
 Każdy wynik zawiera kanoniczny link do cityon.pl (pole `url`).
@@ -54,6 +56,9 @@ Każdy wynik zawiera kanoniczny link do cityon.pl (pole `url`).
 Działki, lokale, hale, garaże, pokoje, wynajem, promień wokół miasta i `get_property_stats` wymagają backendu
 z MR https://gitlab.com/cityon/backend/-/merge_requests/636. Na starszym backendzie narzędzie odpowiada krótkim
 komunikatem, że opcja jest właśnie włączana, a mieszkania i domy na sprzedaż działają jak dotąd.
+
+`get_rent_prices` wymaga backendu z MR https://gitlab.com/cityon/backend/-/merge_requests/776 (po !769 z
+/ceny-najmu); linki `listingsUrl` w `get_apartment_prices` przychodzą z tym samym MR.
 
 ## Test lokalny
 

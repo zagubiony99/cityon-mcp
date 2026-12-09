@@ -39,7 +39,7 @@ Tylko odczyt, bez konta. Każdy wynik ma link do strony na cityon.pl.
 
 ### Narzędzia
 search_properties, get_property, get_property_stats, list_investments, get_investment, get_apartment_prices,
-estimate_apartment_value, search_businesses, get_business, list_categories, nearby
+get_rent_prices, estimate_apartment_value, search_businesses, get_business, list_categories, nearby
 
 ### Przykładowe pytania
 - „Działka budowlana pod Krakowem do 300 tys. zł”

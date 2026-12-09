@@ -22,11 +22,11 @@ async function klient() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("narzędzia", () => {
-  it("rejestruje 11 narzędzi, wszystkie tylko do odczytu, z opisem EN i PL", async () => {
+  it("rejestruje 12 narzędzi, wszystkie tylko do odczytu, z opisem EN i PL", async () => {
     const { tools } = await (await klient()).listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
-      "estimate_apartment_value", "get_apartment_prices", "get_business", "get_investment", "get_property", "get_property_stats", "list_categories",
-      "list_investments", "nearby", "search_businesses", "search_properties",
+      "estimate_apartment_value", "get_apartment_prices", "get_business", "get_investment", "get_property", "get_property_stats", "get_rent_prices",
+      "list_categories", "list_investments", "nearby", "search_businesses", "search_properties",
     ]);
     for (const t of tools) {
       expect(t.annotations?.readOnlyHint).toBe(true);
@@ -35,6 +35,30 @@ describe("narzędzia", () => {
       expect(t.description).not.toMatch(/[–—]/);
     }
     expect(INSTRUKCJE).not.toMatch(/[–—]/);
+  });
+
+  it("get_rent_prices woła ceny najmu miasta i oddaje wynik z linkiem do strony cen najmu", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+      city: { name: "Wrocław" }, medianRent: 3100, p25Rent: 2600, p75Rent: 3900, asOf: "2026-12-09",
+      url: "https://cityon.pl/wroclaw/ceny-najmu",
+    })));
+    vi.stubGlobal("fetch", fetchMock);
+    const r: any = await (await klient()).callTool({ name: "get_rent_prices", arguments: { city: "Wrocław" } });
+    const url = new URL((fetchMock.mock.calls[0] as any)[0]);
+    expect(url.pathname).toBe("/api/public/mcp/nieruchomosci/ceny-najmu");
+    expect(url.searchParams.get("miasto")).toBe("Wrocław");
+    expect(r.isError).toBeFalsy();
+    expect(r.structuredContent.medianRent).toBe(3100);
+    expect(r.structuredContent.url).toBe("https://cityon.pl/wroclaw/ceny-najmu");
+  });
+
+  it("get_rent_prices: miasto z za małą liczbą ofert wraca jako isError z komunikatem backendu", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      error: "Za mało ogłoszeń najmu mieszkań w „Tarnów\", żeby podać medianę czynszu. Cała Polska: mediana 2900 zł.",
+    }), { status: 404 })));
+    const r: any = await (await klient()).callTool({ name: "get_rent_prices", arguments: { city: "Tarnów" } });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toContain("Cała Polska");
   });
 
   it("search_businesses woła backend z właściwymi parametrami i oddaje wynik z linkiem", async () => {
@@ -222,7 +246,7 @@ describe("pomocnicze", () => {
     }), env, ctx);
     expect(odp.status).toBe(200);
     const d: any = await odp.json();
-    expect(d.result.tools).toHaveLength(11);
+    expect(d.result.tools).toHaveLength(12);
   });
 
   it("adres klienta z X-Real-IP tylko przy zgodnym sekrecie proxy", () => {
