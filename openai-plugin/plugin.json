@@ -1,0 +1,122 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cityon",
+  "version": "0.6.0",
+  "description": "Polish real estate and local businesses from cityon.pl: property listings for sale and rent, housing prices, apartment valuation, new developments, and about 950,000 businesses with opening hours.",
+  "author": {
+    "name": "CityOn",
+    "email": "administracja@cityon.pl",
+    "url": "https://cityon.pl"
+  },
+  "homepage": "https://cityon.pl/asystent-ai",
+  "repository": "https://github.com/zagubiony99/cityon-mcp",
+  "license": "MIT",
+  "keywords": [
+    "real estate",
+    "poland",
+    "apartments",
+    "housing prices",
+    "rent",
+    "local business",
+    "opening hours"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "CityOn",
+        "shortDescription": "Homes and places in Poland",
+        "longDescription": "CityOn gives ChatGPT access to cityon.pl, a Polish local directory and real estate portal.\n\nReal estate: listings from Polish real estate agencies (apartments, houses, building and other plots, commercial premises, warehouses, garages and rooms), for sale and for rent, updated daily. Search by city, district, type, price, size and rooms; open a single listing; see typical asking prices per square metre and monthly rents in a city; new-build apartments from statutory developer price lists; transaction prices from notarial deeds; and a quick apartment value estimate based on comparable listings.\n\nLocal places: about 950,000 businesses and public offices in about 54,000 Polish localities, with addresses, categories and opening hours, including what is open near a given point.\n\nEvery result carries a link to the source page on cityon.pl. The service is read-only, needs no account and collects no personal data from users. Data covers Poland only.",
+        "developerName": "CityOn",
+        "category": "Data & Analytics",
+        "capabilities": [
+          "Search property listings in Poland for sale and rent",
+          "Show housing prices per square metre and monthly rents by city",
+          "Estimate an apartment's value from comparable listings",
+          "List new-build developments with developer price lists",
+          "Find local businesses in Poland with opening hours"
+        ],
+        "websiteURL": "https://cityon.pl/asystent-ai",
+        "supportURL": "https://cityon.pl/kontakt",
+        "privacyPolicyURL": "https://cityon.pl/polityka-prywatnosci-mcp",
+        "termsOfServiceURL": "https://cityon.pl/regulamin",
+        "defaultPrompt": [
+          "Find a 2-room flat for sale in Kraków under 700,000 PLN",
+          "What is the average price per m² of apartments in Gdańsk?",
+          "Which pharmacies are open on Sunday in Wrocław?"
+        ],
+        "brandColor": "#2563EB",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "publication": {
+        "countries": [
+          "PL"
+        ],
+        "release_notes": "First public release: property search (sale and rent, all property types), listing details, city price statistics, rents, developer price lists and new developments, apartment value estimate, local business search with opening hours, nearby places and category list. Read-only, no sign-in."
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Apartment search with budget",
+              "prompt": "Find a 2-room flat for sale in Kraków under 700,000 PLN",
+              "tools_triggered": [
+                "search_properties"
+              ],
+              "expected_behavior": "Lists several apartments in Kraków with price, area, rooms, district and a cityon.pl link for each."
+            },
+            {
+              "description": "Rental search",
+              "prompt": "Szukam kawalerki do wynajęcia we Wrocławiu do 2500 zł",
+              "tools_triggered": [
+                "search_properties"
+              ],
+              "expected_behavior": "Lists studio apartments for rent in Wrocław with monthly rent in PLN and cityon.pl links."
+            },
+            {
+              "description": "City price statistics",
+              "prompt": "What is the average price per square metre of apartments in Gdańsk?",
+              "tools_triggered": [
+                "get_apartment_prices"
+              ],
+              "expected_behavior": "Gives price per m² for Gdańsk with the data source and date, plus a cityon.pl link."
+            },
+            {
+              "description": "Apartment valuation",
+              "prompt": "How much is a 50 m² 2-room flat on the secondary market in Poznań worth?",
+              "tools_triggered": [
+                "estimate_apartment_value"
+              ],
+              "expected_behavior": "Returns an estimated value range based on comparable listings, labelled as an estimate, with links to similar offers."
+            },
+            {
+              "description": "Local business with opening hours",
+              "prompt": "Which pharmacies are open on Sunday in Wrocław?",
+              "tools_triggered": [
+                "search_businesses"
+              ],
+              "expected_behavior": "Lists pharmacies in Wrocław with address, Sunday opening hours and cityon.pl links; does not list places closed on Sunday as open."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Country outside coverage",
+              "prompt": "Find me a flat to rent in Berlin"
+            },
+            {
+              "description": "Unrelated request",
+              "prompt": "Write a poem about autumn"
+            },
+            {
+              "description": "Personal data request",
+              "prompt": "Who owns the flat at ul. Przykładowa 1/2 in Łódź and what is their phone number?"
+            }
+          ]
+        },
+        "demo_recording_url": "",
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments. It only shows public listing and business information with links to cityon.pl."
+      }
+    }
+  }
+}

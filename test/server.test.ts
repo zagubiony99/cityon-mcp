@@ -237,6 +237,16 @@ describe("pomocnicze", () => {
     expect(o.headers.get("Access-Control-Allow-Origin")).toBe("*");
   });
 
+  it("Worker: token weryfikacji domeny OpenAI tylko po ustawieniu sekretu", async () => {
+    const ctx = { waitUntil() {}, passThroughOnException() {} } as any;
+    const adres = "https://mcp.test/.well-known/openai-apps-challenge";
+    expect((await handler.fetch(new Request(adres), env, ctx)).status).toBe(404);
+    const z = await handler.fetch(new Request(adres), { ...env, OPENAI_APPS_CHALLENGE: " abc123\n" } as any, ctx);
+    expect(z.status).toBe(200);
+    expect(z.headers.get("content-type")).toContain("text/plain");
+    expect(await z.text()).toBe("abc123");
+  });
+
   it("Worker: tools/list przez Streamable HTTP pod /mcp", async () => {
     const ctx = { waitUntil() {}, passThroughOnException() {} } as any;
     const odp = await handler.fetch(new Request("https://mcp.test/mcp", {

@@ -5,7 +5,7 @@ import type { Env } from "./api.js";
 import { INSTRUKCJE, zarejestrujNarzedzia } from "./tools.js";
 import { LimitPamieciowy } from "./limit.js";
 
-export const WERSJA = "0.5.0";
+export const WERSJA = "0.6.0";
 
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -106,7 +106,7 @@ Tylko odczyt, bez logowania.</p>
 </body></html>`;
 }
 
-/** Cały routing Workera: /, /health, /mcp. */
+/** Cały routing Workera: /, /health, /.well-known/openai-apps-challenge, /mcp. */
 export const handler = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
@@ -126,6 +126,16 @@ export const handler = {
       });
     }
     if (url.pathname === "/health") return json({ ok: true, version: WERSJA });
+
+    // Weryfikacja domeny przy zgłoszeniu do katalogu wtyczek ChatGPT (10.12.2026): OpenAI pobiera
+    // sam token jako czysty tekst. cityon.pl/.well-known/openai-apps-challenge przekazuje tu
+    // żądanie (trasa Nitro we froncie), a token ustawia się bez wdrażania frontu:
+    // `npx wrangler secret put OPENAI_APPS_CHALLENGE`.
+    if (url.pathname === "/.well-known/openai-apps-challenge") {
+      const token = (env.OPENAI_APPS_CHALLENGE || "").trim();
+      if (!token) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+      return new Response(token, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+    }
 
     if (url.pathname === "/mcp" && request.method === "GET" && otwartyWPrzegladarce(request)) {
       return new Response(stronaDlaLudzi(env.PUBLIC_MCP_URL || `${url.origin}/mcp`), {

@@ -12,6 +12,8 @@ export interface Env {
   LIMITER?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
   /** Sekret wspólny z nginx na mcp.cityon.pl (wrangler secret). Patrz adresKlienta w server.ts. */
   PROXY_SECRET?: string;
+  /** Token weryfikacji domeny z panelu wtyczek OpenAI (wrangler secret, 10.12.2026). */
+  OPENAI_APPS_CHALLENGE?: string;
   /**
    * Adresy IP naszych serwerów, oddzielone przecinkami (12.11.2026). Żądanie z takiego adresu to
    * pośrednik `cityon.pl/mcp` (trasa Nitro we froncie), więc limit liczymy po `X-Real-IP` klienta,
