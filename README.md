@@ -13,6 +13,8 @@ Read-only, no login. Endpoint: `https://cityon.pl/mcp` (Streamable HTTP). Regist
 
 Add it to Claude Code: `claude mcp add --transport http cityon https://cityon.pl/mcp`
 
+Add it to Gemini CLI: `gemini extensions install https://github.com/zagubiony99/cityon-mcp`
+
 Tools: `search_properties`, `get_property`, `get_property_stats`, `list_investments`, `get_investment`,
 `get_apartment_prices`, `get_rent_prices`, `estimate_apartment_value`, `search_businesses`, `get_business`, `list_categories`,
 `nearby`.

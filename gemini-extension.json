@@ -1,0 +1,11 @@
+{
+  "name": "cityon",
+  "version": "0.6.0",
+  "description": "Polish real estate listings, housing and rent prices, apartment valuation and about 954,000 local businesses with opening hours, from cityon.pl. Read-only, no login.",
+  "mcpServers": {
+    "cityon": {
+      "httpUrl": "https://cityon.pl/mcp",
+      "timeout": 30000
+    }
+  }
+}
