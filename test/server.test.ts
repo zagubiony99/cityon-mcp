@@ -107,7 +107,7 @@ describe("narzędzia", () => {
     expect(url.searchParams.has("sort")).toBe(false);
   });
 
-  it("search_properties: sort=price idzie do backendu, opis mówi o ostrzeżeniach i ok. 150 tys. ofert", async () => {
+  it("search_properties: sort=price idzie do backendu, opis mówi o ostrzeżeniach i ok. 200 tys. ofert", async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ results: [] })));
     vi.stubGlobal("fetch", fetchMock);
     const c = await klient();
@@ -115,7 +115,7 @@ describe("narzędzia", () => {
     expect(new URL((fetchMock.mock.calls[0] as any)[0]).searchParams.get("sort")).toBe("price");
     const opis = (await c.listTools()).tools.find(t => t.name === "search_properties")!.description!;
     expect(opis).toContain("warning");
-    expect(opis).toContain("about 150,000");
+    expect(opis).toContain("about 200,000");
     expect(opis).not.toContain("sorted cheapest first");
   });
 
