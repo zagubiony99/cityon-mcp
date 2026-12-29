@@ -38,6 +38,13 @@ const trasy = {
       cena: { od: 687000, srodek: 754000, do: 854000 }, proba: 45, uwzglednione: ["metraż 40–63 m²"], pominiete: [] },
     podobne: [], city: miasto, url: `${BAZA}/krakow/wycena-mieszkania?metraz=${q.get("metraz")}`,
   } : [400, { error: "Podaj metraż od 12 do 250 m²." }],
+  "/dzialka": (q) => q.get("numer") || q.get("lat") ? {
+    plot: { id: "120615_2.0007.100", number: "100", precinct: "Modlniczka", commune: "Wielka Wieś", areaM2Approx: 5100 },
+    zoningPlan: { status: "plan_exists_details_unavailable" }, disclaimer: "To nie zaświadczenie.",
+    url: `${BAZA}/sprawdz-dzialke#dzialka=120615_2.0007.100`,
+  } : [400, { error: "Podaj numer działki albo współrzędne." }],
+  "/wydarzenia": () => ({ city: miasto, total: 1, results: [{ title: "Koncert testowy", date: "2027-01-02", time: "19:00", venue: "Klub", url: `${BAZA}/miejsce/klub` }] }),
+  "/lotto": () => ({ results: [{ game: "Lotto", draws: [{ date: "2026-12-26", numbers: [3, 11, 19, 27, 38, 45] }], url: `${BAZA}/wyniki-lotto` }] }),
   "/nieruchomosci/inwestycja": () => ({ name: "Osiedle Testowe", developer: "Deweloper Test", cheapestUnits: [lokal], url: lokal.investmentUrl }),
 };
 

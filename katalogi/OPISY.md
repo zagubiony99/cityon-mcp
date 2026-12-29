@@ -1,4 +1,4 @@
-# Wpisy do katalogów MCP (szkic 12.11.2026; 24.11.2026 wersja 0.4.0: ok. 70 tys. ofert; 08.12.2026 wersja 0.5.0: ponad 100 tys. ofert, wycena mieszkania; 09.12.2026: ok. 150 tys. ofert, kolejność wyników i ostrzeżenia)
+# Wpisy do katalogów MCP (szkic 12.11.2026; 24.11.2026 wersja 0.4.0: ok. 70 tys. ofert; 08.12.2026 wersja 0.5.0: ponad 100 tys. ofert, wycena mieszkania; 09.12.2026: ok. 150 tys. ofert, kolejność wyników i ostrzeżenia; 29.12.2026 wersja 0.7.0: działka z planem miejscowym, wydarzenia, wyniki Lotto)
 
 Nic z tego nie jest jeszcze wysłane. Każdy wpis wysyłamy dopiero po akceptacji właściciela.
 Warunek wstępny: scalony i wdrożony MR frontu !694 (adres https://cityon.pl/mcp i /polityka-prywatnosci-mcp).
@@ -39,7 +39,8 @@ Tylko odczyt, bez konta. Każdy wynik ma link do strony na cityon.pl.
 
 ### Narzędzia
 search_properties, get_property, get_property_stats, list_investments, get_investment, get_apartment_prices,
-get_rent_prices, estimate_apartment_value, search_businesses, get_business, list_categories, nearby
+get_rent_prices, estimate_apartment_value, search_businesses, get_business, list_categories, nearby,
+check_plot, find_events, get_lotto_results
 
 ### Przykładowe pytania
 - „Działka budowlana pod Krakowem do 300 tys. zł”
@@ -48,6 +49,9 @@ get_rent_prices, estimate_apartment_value, search_businesses, get_business, list
 - „Ile kosztuje metr mieszkania w Krakowie z aktów notarialnych?”
 - „Nowe inwestycje deweloperskie w Poznaniu z cenami od m²”
 - „Ile jest warte mieszkanie 50 m², 2 pokoje, Dębniki w Krakowie?”
+- „Czy działka 100 w Modlniczce ma plan miejscowy i co tam wolno zbudować?”
+- „Koncerty w Krakowie w ten weekend”
+- „Wyniki Lotto z ostatniego losowania”
 - „Apteka czynna teraz w Gdańsku, Wrzeszcz”
 
 ## Katalogi (kolejność)

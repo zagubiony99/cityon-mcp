@@ -32,7 +32,7 @@ export class ApiError extends Error {
 
 const CACHE_SEKUND = 300;
 const LIMIT_CZASU_MS = 8000;
-const USER_AGENT = "cityon-mcp/0.2 (+https://cityon.pl/mcp)";
+const USER_AGENT = "cityon-mcp/0.7 (+https://cityon.pl/mcp)";
 
 export type Parametry = Record<string, string | number | boolean | undefined | null>;
 
@@ -45,7 +45,8 @@ export function zbudujUrl(base: string, sciezka: string, parametry: Parametry = 
   return u.toString();
 }
 
-export async function pobierz(env: Env, sciezka: string, parametry: Parametry = {}, ctx?: ExecutionContext): Promise<any> {
+export async function pobierz(env: Env, sciezka: string, parametry: Parametry = {}, ctx?: ExecutionContext,
+  limitCzasuMs: number = LIMIT_CZASU_MS): Promise<any> {
   const url = zbudujUrl(env.API_BASE, sciezka, parametry);
   const cache = typeof caches !== "undefined" ? (caches as any).default as Cache | undefined : undefined;
   const klucz = new Request(url, { method: "GET" });
@@ -56,7 +57,7 @@ export async function pobierz(env: Env, sciezka: string, parametry: Parametry = 
   }
 
   const kontroler = new AbortController();
-  const zegar = setTimeout(() => kontroler.abort(), LIMIT_CZASU_MS);
+  const zegar = setTimeout(() => kontroler.abort(), limitCzasuMs);
   let odp: Response;
   try {
     odp = await fetch(url, {
@@ -81,7 +82,8 @@ export async function pobierz(env: Env, sciezka: string, parametry: Parametry = 
     throw new ApiError(odp.status, komunikat);
   }
 
-  if (cache) {
+  // Backend mówi no-store, gdy odpowiedź jest niepełna (rejestr planów milczy): następne pytanie ma dostać nową.
+  if (cache && !odp.headers.get("Cache-Control")?.includes("no-store")) {
     const doZapisu = new Response(JSON.stringify(dane), {
       headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${CACHE_SEKUND}` },
     });

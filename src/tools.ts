@@ -16,7 +16,8 @@ export const INSTRUKCJE = [
   "warehouses, garages and rooms, for sale and for rent), updated daily,",
   "plus new-build apartments from statutory developer price lists and transaction prices from notarial deeds.",
   "Use these tools for questions about businesses, services, opening hours, buying or renting property, housing prices,",
-  "rents and what an apartment is worth in Poland.",
+  "rents and what an apartment is worth in Poland, zoning plans for a plot of land, upcoming events in Polish cities",
+  "and Polish lottery (Lotto) results.",
   "Always show the user the cityon.pl link (field \"url\") for every result you mention.",
   "Prices from developer price lists are asking prices valid on the date in \"priceValidFrom\".",
   "For rentals the price is the monthly rent in PLN.",
@@ -25,7 +26,8 @@ export const INSTRUKCJE = [
   "z godzinami otwarcia, adresami i kategoriami. To także portal nieruchomości: ok. 200 tys. ofert z całej Polski",
   "od biur nieruchomości (mieszkania, domy, działki, lokale użytkowe, hale, garaże i pokoje, na sprzedaż i wynajem),",
   "aktualizowanych codziennie, oraz nowe mieszkania z ustawowych wykazów cen",
-  "deweloperów i ceny transakcyjne z aktów notarialnych.",
+  "deweloperów i ceny transakcyjne z aktów notarialnych. Są też: plan miejscowy dla działki, wydarzenia w miastach",
+  "i wyniki Lotto.",
   "Przy każdym wspomnianym wyniku podawaj użytkownikowi link do cityon.pl z pola \"url\".",
 ].join("\n");
 
@@ -56,9 +58,9 @@ function blad(e: unknown): Wynik {
   return { content: [{ type: "text", text: tekst }], isError: true };
 }
 
-async function wywolaj(env: Env, ctx: ExecutionContext | undefined, sciezka: string, p: Parametry): Promise<Wynik> {
+async function wywolaj(env: Env, ctx: ExecutionContext | undefined, sciezka: string, p: Parametry, limitCzasuMs?: number): Promise<Wynik> {
   try {
-    return wynik(await pobierz(env, sciezka, p, ctx));
+    return wynik(await pobierz(env, sciezka, p, ctx, limitCzasuMs));
   } catch (e) {
     return blad(e);
   }
@@ -335,4 +337,80 @@ export function zarejestrujNarzedzia(server: McpServer, env: Env, ctx?: Executio
     miasto: a.city, metraz: a.area_m2, pokoje: a.rooms, dzielnica: a.district, pietro: a.floor, rok: a.build_year,
     rynek: a.market === "all" ? undefined : a.market,
   }));
+
+  // ── działka, wydarzenia, Lotto (0.7.0, 29.12.2026) ───────────────────────────────────────
+
+  rejestruj("check_plot", {
+    title: "Check a plot of land / Sprawdź działkę",
+    description: [
+      "Check a plot of land in Poland by its number or coordinates: precinct, commune, approximate area,",
+      "and the local zoning plan (MPZP) from the national register: whether a plan covers the plot, the symbol",
+      "(e.g. MN = single-family houses, MW = apartment blocks), the council resolution and links to it.",
+      "Use for questions like \"what can be built on plot Modlniczka 100\" or \"does this plot have a zoning plan\".",
+      "zoningPlan.status has distinct values: plan_exists, plan_exists_details_unavailable, not_in_register,",
+      "commune_not_connected and unknown_service_not_responding. Only the first two mean there is a plan;",
+      "the last two mean it is unknown, so never tell the user there is no plan in those cases.",
+      "If several plots share the number, the answer lists matches: ask the user which commune.",
+      "Always pass on the disclaimer: only the resolution text is binding, the commune office issues certified extracts.",
+      "Sprawdź działkę po numerze albo współrzędnych: obręb, gmina, orientacyjna powierzchnia i plan miejscowy",
+      "z krajowego rejestru: czy jest, symbol przeznaczenia, uchwała i linki. Gdy rejestr nie odpowiada, nie wiadomo,",
+      "czy plan jest. Wynik to nie wypis z planu.",
+    ].join(" "),
+    inputSchema: {
+      plot: z.string().min(3).max(120).optional()
+        .describe("Precinct or village name with the plot number, e.g. \"Modlniczka 100\", or a full id, e.g. "
+          + "\"126103_9.0004.183/2\". In cities use the precinct name, not the city. Obręb i numer albo pełny identyfikator."),
+      lat: z.number().min(48.9).max(55.1).optional().describe("Latitude, together with lng instead of plot. Szerokość geograficzna."),
+      lng: z.number().min(13.9).max(24.3).optional().describe("Longitude, together with lat instead of plot. Długość geograficzna."),
+    },
+    annotations: TYLKO_ODCZYT,
+  }, async ({ plot, lat, lng }) => {
+    if (!plot && (lat === undefined || lng === undefined)) {
+      return { content: [{ type: "text", text: "Give a plot number or both lat and lng. Podaj numer działki albo obie współrzędne." }], isError: true };
+    }
+    // Rejestr planów pyta serwer gminy, więc odpowiedź bywa po kilkunastu sekundach.
+    return wywolaj(env, ctx, "dzialka", { numer: plot, lat: plot ? undefined : lat, lon: plot ? undefined : lng }, 25_000);
+  });
+
+  rejestruj("find_events", {
+    title: "Events in a city / Wydarzenia w mieście",
+    description: [
+      "Upcoming events in a Polish city for the next 30 days: concerts, theatre, shows and other events at venues tracked by cityon.pl.",
+      "Each result has the title, date and start time (Polish time), venue, address, a cityon.pl link and a tickets link when known.",
+      "Use for questions like \"concerts in Kraków this weekend\" or \"what is on in Gdańsk on Friday\"; pass exact dates.",
+      "An empty list does not mean nothing is on in the city.",
+      "Nadchodzące wydarzenia w mieście z najbliższych 30 dni: koncerty, spektakle i inne, z datą, godziną, miejscem i linkiem.",
+      "Można zawęzić do dat i do samych koncertów. Pusta lista nie znaczy, że nic się nie dzieje.",
+    ].join(" "),
+    inputSchema: {
+      city: miasto,
+      date_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("First day, YYYY-MM-DD. Pierwszy dzień."),
+      date_to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Last day, YYYY-MM-DD. Ostatni dzień."),
+      concerts_only: z.boolean().default(false).describe("Only concerts. Tylko koncerty."),
+      limit: limit(10),
+    },
+    annotations: TYLKO_ODCZYT,
+  }, async (a) => wywolaj(env, ctx, "wydarzenia", {
+    miasto: a.city, od: a.date_from, do: a.date_to, koncerty: a.concerts_only || undefined, limit: a.limit,
+  }));
+
+  rejestruj("get_lotto_results", {
+    title: "Polish lottery results / Wyniki Lotto",
+    description: [
+      "Latest draw results of Polish lottery games run by Totalizator Sportowy: Lotto and Lotto Plus, Eurojackpot, Mini Lotto,",
+      "Multi Multi, Ekstra Pensja and Ekstra Premia, Kaskada, Keno and Szybkie 600.",
+      "Without a game it returns the last draw of each game; with a game up to 10 recent draws, the prize table of the last",
+      "settled draw when available and the draw schedule. Dates and times are Polish time. Includes a cityon.pl link.",
+      "Report past results only: do not predict numbers or suggest which numbers to play.",
+      "Ostatnie wyniki Lotto, Lotto Plus, Eurojackpot, Mini Lotto, Multi Multi i pozostałych gier: liczby, data, wygrane i link.",
+      "Bez podania gry ostatnie losowanie każdej.",
+    ].join(" "),
+    inputSchema: {
+      game: z.enum(["lotto", "eurojackpot", "multi-multi", "mini-lotto", "keno", "ekstra-pensja", "kaskada", "szybkie-600"]).optional()
+        .describe("Game; omit for the last draw of every game. Gra; pomiń, żeby dostać ostatnie losowanie każdej."),
+      draws: z.number().int().min(1).max(10).default(1)
+        .describe("How many recent draws of the chosen game, 1 to 10. Ile ostatnich losowań wybranej gry."),
+    },
+    annotations: TYLKO_ODCZYT,
+  }, async ({ game, draws }) => wywolaj(env, ctx, "lotto", { gra: game, limit: draws }));
 }

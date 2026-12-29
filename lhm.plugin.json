@@ -48,11 +48,11 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
+        "title": "Search businesses in Poland / Szukaj firm",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false,
-        "title": "Search businesses in Poland / Szukaj firm"
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -79,11 +79,11 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
+        "title": "Business details / Szczegóły firmy",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false,
-        "title": "Business details / Szczegóły firmy"
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -114,11 +114,11 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
+        "title": "Business categories / Kategorie firm",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false,
-        "title": "Business categories / Kategorie firm"
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -171,11 +171,11 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
+        "title": "Businesses nearby / Firmy w pobliżu",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false,
-        "title": "Businesses nearby / Firmy w pobliżu"
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -184,7 +184,7 @@
     {
       "name": "search_properties",
       "title": "Real estate for sale or rent in Poland / Nieruchomości na sprzedaż i wynajem",
-      "description": "Search real estate listings in a Polish city or around it: apartments, houses, plots (building, agricultural and other land), commercial premises (shops, offices, services), warehouses, garages and rooms, for sale or for rent. cityon.pl has about 200,000 listings from real estate agencies across Poland, updated daily, plus new-build apartments and houses from statutory developer price lists. Filter by property type, transaction, market, price range, area, price per m2, plot type and radius around the city (e.g. \"building plot near Kraków up to 300,000 PLN\" or \"commercial premises for rent in Kielce\"). By default the most recently confirmed listings come first; sort=price lists the cheapest first and is only for when the user asks for the cheapest. Listings priced far below similar ones nearby carry a \"warning\" field and come last: do not present them as bargains. Each result has type, transaction, market, price (monthly rent for rentals), price per m2, area, address, plot type for land, developer and price list date for new builds, and a cityon.pl link. Szukaj ofert nieruchomości w mieście lub w okolicy: mieszkania, domy, działki, lokale użytkowe, hale, garaże i pokoje, na sprzedaż albo wynajem. Ok. 200 tys. ofert od biur nieruchomości z całej Polski, aktualizowanych codziennie, oraz nowe mieszkania z wykazów cen deweloperów. Filtry: rodzaj, transakcja, rynek, cena, metraż, cena za m2, rodzaj działki i promień wokół miasta. Przy wynajmie cena to czynsz miesięczny. Domyślnie najpierw najświeższe oferty; od najtańszej tylko na wyraźną prośbę. Oferty z polem warning mają cenę dużo niższą niż podobne i stoją na końcu.",
+      "description": "Search real estate listings in a Polish city or around it: apartments, houses, plots (building, agricultural and other land), commercial premises (shops, offices, services), warehouses, garages and rooms, for sale or for rent. cityon.pl has about 200,000 listings from real estate agencies across Poland, updated daily, plus new-build apartments and houses from statutory developer price lists. Filter by property type, transaction, market, price range, area, price per m2, plot type and radius around the city (e.g. \"building plot near Kraków up to 300,000 PLN\" or \"commercial premises for rent in Kielce\"). By default the most recently confirmed listings come first; sort=price lists the cheapest first and is only for when the user asks for the cheapest. Listings priced far below similar ones nearby carry a \"warning\" field and come last: do not present them as bargains, pass the warning on. Each result has type, transaction, market, price (monthly rent for rentals), price per m2, area, address, plot type for land, developer and price list date for new builds, and a cityon.pl link. Szukaj ofert nieruchomości w mieście lub w okolicy: mieszkania, domy, działki, lokale użytkowe, hale, garaże i pokoje, na sprzedaż albo wynajem. Ok. 200 tys. ofert od biur nieruchomości z całej Polski, aktualizowanych codziennie, oraz nowe mieszkania z wykazów cen deweloperów. Filtry: rodzaj, transakcja, rynek, cena, metraż, cena za m2, rodzaj działki i promień wokół miasta. Przy wynajmie cena to czynsz miesięczny. Domyślnie najpierw najświeższe oferty; od najtańszej (sort=price) tylko na wyraźną prośbę. Oferty z polem warning mają cenę dużo niższą niż podobne i stoją na końcu.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -295,11 +295,11 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
+        "title": "Real estate for sale or rent in Poland / Nieruchomości na sprzedaż i wynajem",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false,
-        "title": "Real estate for sale or rent in Poland / Nieruchomości na sprzedaż i wynajem"
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -326,11 +326,11 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
+        "title": "Property details / Szczegóły nieruchomości",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false,
-        "title": "Property details / Szczegóły nieruchomości"
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -354,11 +354,11 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
+        "title": "Real estate offer counts / Liczba ofert nieruchomości",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false,
-        "title": "Real estate offer counts / Liczba ofert nieruchomości"
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -392,11 +392,11 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
+        "title": "New-build investments in a city / Inwestycje deweloperskie w mieście",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false,
-        "title": "New-build investments in a city / Inwestycje deweloperskie w mieście"
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -423,11 +423,11 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
+        "title": "Investment details / Szczegóły inwestycji",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false,
-        "title": "Investment details / Szczegóły inwestycji"
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -436,7 +436,7 @@
     {
       "name": "get_apartment_prices",
       "title": "Apartment transaction prices / Ceny transakcyjne mieszkań",
-      "description": "Real transaction prices of apartments in a Polish city from notarial deeds (official Price Register, RCN): median price per m2 for all, primary and secondary market, quartiles, median price and area, year over year change, districts, number of transactions and a cityon.pl link. Ceny transakcyjne mieszkań w mieście z aktów notarialnych (Rejestr Cen Nieruchomości): mediana zł/m2, rynek pierwotny i wtórny, kwartyle, zmiana rok do roku, dzielnice i link do cityon.pl.",
+      "description": "Real transaction prices of apartments in a Polish city from notarial deeds (official Price Register, RCN): median price per m2 for all, primary and secondary market, quartiles, median price and area, year over year change, districts, number of transactions and a cityon.pl link. Also links to current apartments for sale on cityon.pl in the city and in each district (listingsUrl). Ceny transakcyjne mieszkań w mieście z aktów notarialnych (Rejestr Cen Nieruchomości): mediana zł/m2, rynek pierwotny i wtórny, kwartyle, zmiana rok do roku, dzielnice i link do cityon.pl, a także linki do ofert sprzedaży mieszkań w mieście i w dzielnicach (listingsUrl).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -454,11 +454,42 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
+        "title": "Apartment transaction prices / Ceny transakcyjne mieszkań",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false,
-        "title": "Apartment transaction prices / Ceny transakcyjne mieszkań"
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_rent_prices",
+      "title": "Apartment rent prices / Ceny najmu mieszkań",
+      "description": "How much it costs to rent an apartment in a Polish city, e.g. \"how much is rent in Wrocław\" or \"average rent for a studio in Kraków\": median monthly rent in PLN, the range where half of the listings fall (p25Rent to p75Rent), median rent per m2 and area, number of listings, by rooms (studio, 2, 3, 4+), by district (most expensive first), typical extra admin fee and deposit, change from the previous month, the data date (asOf) and a cityon.pl link to the rent prices page, plus links to rental listings. Computed from current rental listings on cityon.pl, each apartment counted once, outliers removed. Ceny najmu mieszkań w mieście z ogłoszeń w cityon.pl: mediana czynszu, przedział, zł/m2, kawalerki i liczba pokoi, dzielnice, opłaty i kaucja, stan na dzień i link do strony cen najmu.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "description": "City or town in Poland, e.g. \"Kraków\" or \"krakow\". Miasto lub miejscowość, np. \"Kraków\"."
+          }
+        },
+        "required": [
+          "city"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Apartment rent prices / Ceny najmu mieszkań",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -526,16 +557,152 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
+        "title": "Apartment valuation / Wycena mieszkania",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false,
-        "title": "Apartment valuation / Wycena mieszkania"
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "check_plot",
+      "title": "Check a plot of land / Sprawdź działkę",
+      "description": "Check a plot of land in Poland by its number or coordinates: precinct, commune, approximate area, and the local zoning plan (MPZP) from the national register: whether a plan covers the plot, the symbol (e.g. MN = single-family houses, MW = apartment blocks), the council resolution and links to it. Use for questions like \"what can be built on plot Modlniczka 100\" or \"does this plot have a zoning plan\". zoningPlan.status has distinct values: plan_exists, plan_exists_details_unavailable, not_in_register, commune_not_connected and unknown_service_not_responding. Only the first two mean there is a plan; the last two mean it is unknown, so never tell the user there is no plan in those cases. If several plots share the number, the answer lists matches: ask the user which commune. Always pass on the disclaimer: only the resolution text is binding, the commune office issues certified extracts. Sprawdź działkę po numerze albo współrzędnych: obręb, gmina, orientacyjna powierzchnia i plan miejscowy z krajowego rejestru: czy jest, symbol przeznaczenia, uchwała i linki. Gdy rejestr nie odpowiada, nie wiadomo, czy plan jest. Wynik to nie wypis z planu.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "plot": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120,
+            "description": "Precinct or village name with the plot number, e.g. \"Modlniczka 100\", or a full id, e.g. \"126103_9.0004.183/2\". In cities use the precinct name, not the city. Obręb i numer albo pełny identyfikator."
+          },
+          "lat": {
+            "type": "number",
+            "minimum": 48.9,
+            "maximum": 55.1,
+            "description": "Latitude, together with lng instead of plot. Szerokość geograficzna."
+          },
+          "lng": {
+            "type": "number",
+            "minimum": 13.9,
+            "maximum": 24.3,
+            "description": "Longitude, together with lat instead of plot. Długość geograficzna."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Check a plot of land / Sprawdź działkę",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "find_events",
+      "title": "Events in a city / Wydarzenia w mieście",
+      "description": "Upcoming events in a Polish city for the next 30 days: concerts, theatre, shows and other events at venues tracked by cityon.pl. Each result has the title, date and start time (Polish time), venue, address, a cityon.pl link and a tickets link when known. Use for questions like \"concerts in Kraków this weekend\" or \"what is on in Gdańsk on Friday\"; pass exact dates. An empty list does not mean nothing is on in the city. Nadchodzące wydarzenia w mieście z najbliższych 30 dni: koncerty, spektakle i inne, z datą, godziną, miejscem i linkiem. Można zawęzić do dat i do samych koncertów. Pusta lista nie znaczy, że nic się nie dzieje.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "description": "City or town in Poland, e.g. \"Kraków\" or \"krakow\". Miasto lub miejscowość, np. \"Kraków\"."
+          },
+          "date_from": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "First day, YYYY-MM-DD. Pierwszy dzień."
+          },
+          "date_to": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Last day, YYYY-MM-DD. Ostatni dzień."
+          },
+          "concerts_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only concerts. Tylko koncerty."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10,
+            "description": "Max results, 1 to 20. Liczba wyników, od 1 do 20."
+          }
+        },
+        "required": [
+          "city"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Events in a city / Wydarzenia w mieście",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_lotto_results",
+      "title": "Polish lottery results / Wyniki Lotto",
+      "description": "Latest draw results of Polish lottery games run by Totalizator Sportowy: Lotto and Lotto Plus, Eurojackpot, Mini Lotto, Multi Multi, Ekstra Pensja and Ekstra Premia, Kaskada, Keno and Szybkie 600. Without a game it returns the last draw of each game; with a game up to 10 recent draws, the prize table of the last settled draw when available and the draw schedule. Dates and times are Polish time. Includes a cityon.pl link. Report past results only: do not predict numbers or suggest which numbers to play. Ostatnie wyniki Lotto, Lotto Plus, Eurojackpot, Mini Lotto, Multi Multi i pozostałych gier: liczby, data, wygrane i link. Bez podania gry ostatnie losowanie każdej.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "game": {
+            "type": "string",
+            "enum": [
+              "lotto",
+              "eurojackpot",
+              "multi-multi",
+              "mini-lotto",
+              "keno",
+              "ekstra-pensja",
+              "kaskada",
+              "szybkie-600"
+            ],
+            "description": "Game; omit for the last draw of every game. Gra; pomiń, żeby dostać ostatnie losowanie każdej."
+          },
+          "draws": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 1,
+            "description": "How many recent draws of the chosen game, 1 to 10. Ile ostatnich losowań wybranej gry."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Polish lottery results / Wyniki Lotto",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
       }
     }
   ],
-  "version": "0.6.0"
+  "version": "0.7.0"
 }

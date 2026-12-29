@@ -22,10 +22,10 @@ async function klient() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("narzędzia", () => {
-  it("rejestruje 12 narzędzi, wszystkie tylko do odczytu, z opisem EN i PL", async () => {
+  it("rejestruje 15 narzędzi, wszystkie tylko do odczytu, z opisem EN i PL", async () => {
     const { tools } = await (await klient()).listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
-      "estimate_apartment_value", "get_apartment_prices", "get_business", "get_investment", "get_property", "get_property_stats", "get_rent_prices",
+      "check_plot", "estimate_apartment_value", "find_events", "get_apartment_prices", "get_business", "get_investment", "get_lotto_results", "get_property", "get_property_stats", "get_rent_prices",
       "list_categories", "list_investments", "nearby", "search_businesses", "search_properties",
     ]);
     for (const t of tools) {
@@ -35,6 +35,61 @@ describe("narzędzia", () => {
       expect(t.description).not.toMatch(/[–—]/);
     }
     expect(INSTRUKCJE).not.toMatch(/[–—]/);
+    // Wymóg katalogu Claude: opis narzędzia nie odsyła do innego narzędzia, a tytuł jest też w adnotacjach.
+    for (const t of tools) {
+      expect(t.annotations?.title).toBe(t.title);
+      for (const inne of tools) if (inne.name !== t.name && inne.name !== "nearby") expect(t.description).not.toContain(inne.name);
+    }
+  });
+
+  it("check_plot: numer albo współrzędne, a sama szerokość nie idzie do backendu", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ plot: { id: "120615_2.0007.100" }, zoningPlan: { status: "not_in_register" } })));
+    vi.stubGlobal("fetch", fetchMock);
+    const c = await klient();
+    const r: any = await c.callTool({ name: "check_plot", arguments: { plot: "Modlniczka 100" } });
+    let url = new URL((fetchMock.mock.calls[0] as any)[0]);
+    expect(url.pathname).toBe("/api/public/mcp/dzialka");
+    expect(url.searchParams.get("numer")).toBe("Modlniczka 100");
+    expect(url.searchParams.has("lat")).toBe(false);
+    expect(r.structuredContent.zoningPlan.status).toBe("not_in_register");
+    await c.callTool({ name: "check_plot", arguments: { lat: 50.1255, lng: 19.838 } });
+    url = new URL((fetchMock.mock.calls[1] as any)[0]);
+    expect(url.searchParams.get("lon")).toBe("19.838");
+    const zle: any = await c.callTool({ name: "check_plot", arguments: { lat: 50.1 } });
+    expect(zle.isError).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("odpowiedź z no-store (rejestr planów milczy) nie trafia do pamięci podręcznej, pełna trafia", async () => {
+    const put = vi.fn(async () => undefined);
+    vi.stubGlobal("caches", { default: { match: async () => undefined, put } });
+    const naglowki = { "Cache-Control": "no-store" };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { headers: naglowki })));
+    const c = await klient();
+    await c.callTool({ name: "check_plot", arguments: { plot: "Modlniczka 100" } });
+    expect(put).not.toHaveBeenCalled();
+    naglowki["Cache-Control"] = "max-age=300, public";
+    await c.callTool({ name: "check_plot", arguments: { plot: "Modlniczka 100" } });
+    expect(put).toHaveBeenCalledTimes(1);
+  });
+
+  it("find_events i get_lotto_results mapują parametry, a zła data i gra spoza listy odpadają na wejściu", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ results: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+    const c = await klient();
+    await c.callTool({ name: "find_events", arguments: { city: "Kraków", date_from: "2027-01-02", date_to: "2027-01-03", concerts_only: true } });
+    let url = new URL((fetchMock.mock.calls[0] as any)[0]);
+    expect(url.pathname).toBe("/api/public/mcp/wydarzenia");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ miasto: "Kraków", od: "2027-01-02", do: "2027-01-03", koncerty: "true", limit: "10" });
+    await c.callTool({ name: "get_lotto_results", arguments: { game: "mini-lotto", draws: 3 } });
+    url = new URL((fetchMock.mock.calls[1] as any)[0]);
+    expect(url.pathname).toBe("/api/public/mcp/lotto");
+    expect(url.searchParams.get("gra")).toBe("mini-lotto");
+    expect(url.searchParams.get("limit")).toBe("3");
+    const r1: any = await c.callTool({ name: "find_events", arguments: { city: "Kraków", date_from: "jutro" } });
+    const r2: any = await c.callTool({ name: "get_lotto_results", arguments: { game: "ruletka" } });
+    expect(r1.isError && r2.isError).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("get_rent_prices woła ceny najmu miasta i oddaje wynik z linkiem do strony cen najmu", async () => {
@@ -256,7 +311,7 @@ describe("pomocnicze", () => {
     }), env, ctx);
     expect(odp.status).toBe(200);
     const d: any = await odp.json();
-    expect(d.result.tools).toHaveLength(12);
+    expect(d.result.tools).toHaveLength(15);
   });
 
   it("adres klienta z X-Real-IP tylko przy zgodnym sekrecie proxy", () => {

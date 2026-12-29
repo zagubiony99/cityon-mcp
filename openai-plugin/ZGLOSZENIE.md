@@ -6,7 +6,7 @@ Panel: https://platform.openai.com/plugins
 ## Kolejność
 1. Weryfikacja wydawcy (raz): platform.openai.com/settings/organization/general → Verify (osoba albo firma). Nazwa „CityOn” pokaże się w katalogu.
 2. Backend !776 (get_rent_prices) i front !867 (/.well-known/openai-apps-challenge) wdrożone.
-3. Worker 0.6.0: `npm run deploy`.
+3. Worker 0.7.0: `npm run deploy`.
 4. Panel → Upload ZIP → Connect MCP → skopiuj token → `npx wrangler secret put OPENAI_APPS_CHALLENGE` (wklej token) → sprawdź `curl https://cityon.pl/.well-known/openai-apps-challenge` → Verify Domain.
 5. Skan narzędzi → uzupełnij uzasadnienia adnotacji (niżej) → nagranie demo (URL) → 5 testów pozytywnych i 3 negatywne (są w plugin.json, sprawdzić w ChatGPT na koncie testowym) → Submit for review.
 

@@ -9,6 +9,8 @@ Read-only, no login. Endpoint: `https://cityon.pl/mcp` (Streamable HTTP). Regist
   commercial premises, warehouses, garages, rooms; sale and rent), new-build units from statutory developer
   price lists and transaction prices from notarial deeds.
 - Apartment valuation: price range from similar listings, district and city medians, transaction prices.
+- Plot of land check: zoning plan (MPZP) from the national register, by plot number or coordinates.
+- Upcoming events in cities and Polish lottery results.
 - About 954,000 businesses and places with opening hours, addresses and categories.
 
 Add it to Claude Code: `claude mcp add --transport http cityon https://cityon.pl/mcp`
@@ -17,7 +19,7 @@ Add it to Gemini CLI: `gemini extensions install https://github.com/zagubiony99/
 
 Tools: `search_properties`, `get_property`, `get_property_stats`, `list_investments`, `get_investment`,
 `get_apartment_prices`, `get_rent_prices`, `estimate_apartment_value`, `search_businesses`, `get_business`, `list_categories`,
-`nearby`.
+`nearby`, `check_plot`, `find_events`, `get_lotto_results`.
 
 The rest of this file is in Polish.
 
@@ -52,6 +54,9 @@ z ustawowych wykazów cen deweloperów, ceny transakcyjne z aktów notarialnych 
 | `get_apartment_prices` | ceny transakcyjne z aktów notarialnych (Rejestr Cen Nieruchomości), linki do ofert sprzedaży w mieście i dzielnicach |
 | `get_rent_prices` | ceny najmu mieszkań z ogłoszeń: mediana czynszu, przedział, zł/m², pokoje, dzielnice, opłaty i kaucja, stan na, link do /{miasto}/ceny-najmu |
 | `estimate_apartment_value` | orientacyjna wycena mieszkania (metraż, pokoje, dzielnica, piętro, rok, rynek): widełki z podobnych ofert, mediany dzielnicy i miasta, ceny transakcyjne, podobne oferty i link do /wycena-mieszkania |
+| `check_plot` | działka po numerze albo współrzędnych: obręb, gmina, orientacyjna powierzchnia, plan miejscowy (osobno: jest, nie ma w rejestrze, gmina poza rejestrem, rejestr nie odpowiada), symbol i uchwała, link do /sprawdz-dzialke |
+| `find_events` | wydarzenia w mieście z najbliższych 30 dni, z datami i filtrem „tylko koncerty” |
+| `get_lotto_results` | ostatnie wyniki gier Totalizatora Sportowego, do 10 losowań jednej gry |
 
 Każdy wynik zawiera kanoniczny link do cityon.pl (pole `url`).
 
@@ -61,6 +66,9 @@ komunikatem, że opcja jest właśnie włączana, a mieszkania i domy na sprzeda
 
 `get_rent_prices` wymaga backendu z MR https://gitlab.com/cityon/backend/-/merge_requests/776 (po !769 z
 /ceny-najmu); linki `listingsUrl` w `get_apartment_prices` przychodzą z tym samym MR.
+
+`check_plot`, `find_events` i `get_lotto_results` (0.7.0) wymagają backendu z gałęzi `sprawdz-dzialke-2912`: najpierw wdrożenie
+backendu, potem Worker. Zapytanie o działkę ma limit czasu 25 s, bo rejestr planów pyta serwery gmin.
 
 ## Test lokalny
 

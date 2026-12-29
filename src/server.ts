@@ -5,7 +5,7 @@ import type { Env } from "./api.js";
 import { INSTRUKCJE, zarejestrujNarzedzia } from "./tools.js";
 import { LimitPamieciowy } from "./limit.js";
 
-export const WERSJA = "0.6.0";
+export const WERSJA = "0.7.0";
 
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
